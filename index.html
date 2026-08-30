@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="en" data-theme="nocturne">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>TRAVELLER — The Overland Line</title>
+<meta name="description" content="Traveller runs slow, beautiful overland journeys by coach — coast, desert, highland pass and night city, on one continuous line." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,75..125,100..900;1,75..125,100..900&family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23150B1A'/%3E%3Cpath d='M6 20h20M9 20a2.4 2.4 0 104.8 0 2.4 2.4 0 10-4.8 0M18 20a2.4 2.4 0 104.8 0 2.4 2.4 0 10-4.8 0' stroke='%2338BFA2' stroke-width='2' fill='none'/%3E%3Cpath d='M7 19V12h18v7' stroke='%23EFAE43' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+</head>
+<body class="is-loading">
+
+<!-- ═══════════ GRAIN + VIGNETTE ═══════════ -->
+<div class="grain" aria-hidden="true"></div>
+<div class="scanlines" aria-hidden="true"></div>
+
+<!-- ═══════════ PAGE PROGRESS ═══════════ -->
+<div class="progress" aria-hidden="true"><i id="progress-bar"></i></div>
+
+<!-- ═══════════ CURSOR ═══════════ -->
+<div class="cursor" aria-hidden="true">
+  <div class="cursor__ring"><svg viewBox="0 0 48 48"><circle class="cursor__prog" cx="24" cy="24" r="21"/></svg></div>
+  <div class="cursor__dot"></div>
+  <div class="cursor__label"><span>view</span></div>
+</div>
+
+<!-- ═══════════ PRELOADER ═══════════ -->
+<div class="loader" id="loader">
+  <div class="loader__inner">
+    <div class="loader__mark">
+      <svg viewBox="0 0 640 160" class="loader__route" aria-hidden="true">
+        <path class="loader__road" d="M20 118 C 120 118, 150 42, 240 42 S 380 122, 470 96 S 590 40, 620 40" fill="none"/>
+        <path class="loader__road loader__road--lit" d="M20 118 C 120 118, 150 42, 240 42 S 380 122, 470 96 S 590 40, 620 40" fill="none"/>
+        <g class="loader__bus"><use href="#bus-glyph"/></g>
+      </svg>
+    </div>
+    <div class="loader__meta">
+      <span class="loader__word" data-loader-word>preparing the route</span>
+      <span class="loader__count"><i id="loader-num">00</i><em>%</em></span>
+    </div>
+    <div class="loader__bar"><i id="loader-bar"></i></div>
+  </div>
+  <div class="loader__curtain" data-curtain></div>
+  <div class="loader__curtain" data-curtain></div>
+  <div class="loader__curtain" data-curtain></div>
+  <div class="loader__curtain" data-curtain></div>
+  <div class="loader__curtain" data-curtain></div>
+</div>
+
+<!-- ═══════════ HEADER ═══════════ -->
+<header class="head" id="head">
+  <a class="head__logo" href="#top" data-cursor="link">
+    <span class="head__logo-mark"><svg viewBox="0 0 40 24"><use href="#bus-glyph"/></svg></span>
+    <span class="head__logo-type"><b>TRAVELLER</b><i>the overland line</i></span>
+  </a>
+  <nav class="head__links">
+    <a href="#journey" data-cursor="link"><span>Journey</span></a>
+    <a href="#destinations" data-cursor="link"><span>Routes</span></a>
+    <a href="#fleet" data-cursor="link"><span>Fleet</span></a>
+    <a href="#plan" data-cursor="link"><span>Plan</span></a>
+  </nav>
+  <button class="head__burger" id="burger" aria-label="Menu" data-cursor="link">
+    <span class="head__burger-lines"><i></i><i></i></span>
+    <span class="head__burger-txt"><em data-b="open">MENU</em><em data-b="close">CLOSE</em></span>
+  </button>
+</header>
+
+<!-- ═══════════ MENU OVERLAY ═══════════ -->
+<div class="menu" id="menu">
+  <div class="menu__bg"></div>
+  <div class="menu__grid">
+    <ul class="menu__list">
+      <li><a href="#journey" data-cursor="link"><i>01</i><span data-mline>The Journey</span></a></li>
+      <li><a href="#destinations" data-cursor="link"><i>02</i><span data-mline>Routes</span></a></li>
+      <li><a href="#fleet" data-cursor="link"><i>03</i><span data-mline>The Fleet</span></a></li>
+      <li><a href="#numbers" data-cursor="link"><i>04</i><span data-mline>Numbers</span></a></li>
+      <li><a href="#voices" data-cursor="link"><i>05</i><span data-mline>Voices</span></a></li>
+      <li><a href="#plan" data-cursor="link"><i>06</i><span data-mline>Plan a route</span></a></li>
+    </ul>
+    <div class="menu__side">
+      <div class="menu__block">
+        <h6>Departures</h6>
+        <p>Kalvari Coast — 06:10</p>
+        <p>Amber Basin — 11:45</p>
+        <p>Serrat Pass — 17:20</p>
+      </div>
+      <div class="menu__block">
+        <h6>Contact</h6>
+        <a href="mailto:route@traveller.line" data-cursor="link">route@traveller.line</a>
+        <a href="tel:+10000000" data-cursor="link">+1 000 000 0000</a>
+      </div>
+      <div class="menu__block menu__clock">
+        <h6>Local time on the line</h6>
+        <p><span>Kalvari</span><b data-clock="-4">--:--:--</b></p>
+        <p><span>Amber Basin</span><b data-clock="0">--:--:--</b></p>
+        <p><span>Serrat</span><b data-clock="+3">--:--:--</b></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main id="top">
+
+<!-- ═══════════ HERO ═══════════ -->
+<section class="hero" id="hero">
+  <div class="hero__sky"></div>
+  <div class="hero__sun" data-par="0.18"></div>
+  <div class="hero__ridge hero__ridge--3" data-par="0.06"></div>
+  <div class="hero__ridge hero__ridge--2" data-par="0.12"></div>
+  <div class="hero__ridge hero__ridge--1" data-par="0.22"></div>
+  <div class="hero__haze"></div>
+
+  <div class="hero__compass" aria-hidden="true">
+    <svg viewBox="0 0 240 240">
+      <circle cx="120" cy="120" r="112" class="cmp-ring"/>
+      <circle cx="120" cy="120" r="92" class="cmp-ring cmp-ring--dash"/>
+      <g class="cmp-ticks"></g>
+      <g class="cmp-rot">
+        <path d="M120 30 L129 120 L120 132 L111 120 Z" class="cmp-needle"/>
+        <path d="M120 210 L129 120 L120 108 L111 120 Z" class="cmp-needle cmp-needle--s"/>
+        <circle cx="120" cy="120" r="4.5" class="cmp-hub"/>
+      </g>
+      <text x="120" y="16" class="cmp-n">N</text>
+    </svg>
+  </div>
+
+  <div class="hero__inner">
+    <p class="hero__eyebrow" data-reveal="fade"><i></i>Est. 2011 — Overland coach travel</p>
+    <h1 class="hero__title">
+      <span class="line"><span data-split>WE DON'T</span></span>
+      <span class="line"><span data-split>FLY OVER</span></span>
+      <span class="line line--em"><em data-split>the world.</em></span>
+    </h1>
+    <div class="hero__foot">
+      <p class="hero__lede" data-reveal="fade">One coach. One continuous line. Four thousand kilometres of coast, desert, highland pass and night city — travelled slowly, at the speed things are actually worth seeing.</p>
+      <a class="btn btn--big" href="#plan" data-cursor="link" data-magnetic>
+        <span class="btn__fill"></span>
+        <span class="btn__label"><em>Board the line</em><em>Board the line</em></span>
+        <span class="btn__arrow"><svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+      </a>
+    </div>
+  </div>
+
+  <div class="hero__coords"><span>34°02'N</span><span>—</span><span>118°41'W</span></div>
+</section>
+
+<!-- ═══════════ TICKER ═══════════ -->
+<div class="ticker" id="ticker">
+  <div class="ticker__row" data-ticker data-dir="1">
+    <div class="ticker__set">
+      <span>KALVARI COAST</span><b>✳</b><span>AMBER BASIN</span><b>✳</b><span>SERRAT PASS</span><b>✳</b><span>NOCTIS CITY</span><b>✳</b>
+    </div>
+  </div>
+  <div class="ticker__row ticker__row--alt" data-ticker data-dir="-1">
+    <div class="ticker__set">
+      <span>4 chapters</span><b>·</b><span>3 900 km</span><b>·</b><span>18 sleeper berths</span><b>·</b><span>zero rush</span><b>·</b>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ THE JOURNEY (pinned cinematic sequence) ═══════════ -->
+<section class="journey" id="journey">
+  <div class="journey__stage" id="jstage">
+
+    <div class="sky" id="sky">
+      <div class="sky__grad"></div>
+      <div class="sky__band"></div>
+    </div>
+
+    <canvas class="stars" id="stars"></canvas>
+
+    <div class="celestial" id="celestial">
+      <div class="celestial__body" id="sun"></div>
+      <div class="celestial__body celestial__body--moon" id="moon"></div>
+    </div>
+
+    <div class="jlayer jlayer--far"  data-depth="0.14" id="lyr-far"></div>
+    <div class="jlayer jlayer--mid"  data-depth="0.42" id="lyr-mid"></div>
+    <div class="jlayer jlayer--road" data-depth="1"    id="lyr-road"></div>
+    <div class="jlayer jlayer--near" data-depth="1.85" id="lyr-near"></div>
+
+    <div class="journey__fog"></div>
+    <div class="journey__vig"></div>
+
+    <!-- chapter titles -->
+    <div class="chapters" id="chapters">
+      <article class="chapter" data-ch="0">
+        <span class="chapter__no">Chapter 01</span>
+        <h2><span data-split>Kalvari</span><em data-split>Coast</em></h2>
+        <p>The line begins where the tarmac still smells of salt. Six in the morning, windows down, the Atlantic doing its slow grey work on your left shoulder for two hundred kilometres.</p>
+        <ul class="chapter__meta"><li><i>km</i><b>000 – 240</b></li><li><i>light</i><b>dawn</b></li><li><i>surface</i><b>coast road</b></li></ul>
+      </article>
+      <article class="chapter" data-ch="1">
+        <span class="chapter__no">Chapter 02</span>
+        <h2><span data-split>Amber</span><em data-split>Basin</em></h2>
+        <p>Then the land gives up its water. Dunes stack into long ochre waves, heat lifts the horizon off the ground, and for four hours there is nothing to do but watch it happen.</p>
+        <ul class="chapter__meta"><li><i>km</i><b>240 – 610</b></li><li><i>light</i><b>high noon</b></li><li><i>surface</i><b>basin flat</b></li></ul>
+      </article>
+      <article class="chapter" data-ch="2">
+        <span class="chapter__no">Chapter 03</span>
+        <h2><span data-split>Serrat</span><em data-split>Pass</em></h2>
+        <p>The climb. Eleven switchbacks, pine, a bridge over nothing at all, and the exact minute the sun drops behind the ridge and everyone on board stops talking at once.</p>
+        <ul class="chapter__meta"><li><i>km</i><b>610 – 980</b></li><li><i>light</i><b>dusk</b></li><li><i>surface</i><b>mountain pass</b></li></ul>
+      </article>
+      <article class="chapter" data-ch="3">
+        <span class="chapter__no">Chapter 04</span>
+        <h2><span data-split>Noctis</span><em data-split>City</em></h2>
+        <p>Arrival is never the point, but this one is worth staying awake for: the valley opens, and a whole city is lying down there with all of its lights still on.</p>
+        <ul class="chapter__meta"><li><i>km</i><b>980 – 1240</b></li><li><i>light</i><b>night</b></li><li><i>surface</i><b>valley descent</b></li></ul>
+      </article>
+    </div>
+
+    <!-- HUD -->
+    <div class="hud" id="hud">
+      <div class="hud__l">
+        <span class="hud__k">distance</span>
+        <span class="hud__v"><i id="hud-km">0000</i><em>km</em></span>
+      </div>
+      <div class="hud__c">
+        <div class="hud__prog"><i id="hud-prog"></i></div>
+        <div class="hud__stops">
+          <span data-stop="0">Kalvari</span><span data-stop="1">Amber</span><span data-stop="2">Serrat</span><span data-stop="3">Noctis</span>
+        </div>
+      </div>
+      <div class="hud__r">
+        <span class="hud__k">on-board time</span>
+        <span class="hud__v"><i id="hud-clock">06:10</i></span>
+      </div>
+    </div>
+
+    <div class="journey__hint" id="jhint"><i></i><span>keep scrolling — the coach is moving</span></div>
+  </div>
+</section>
+
+<!-- ═══════════ DESTINATIONS (horizontal) ═══════════ -->
+<section class="dest" id="destinations">
+ <div class="dest__sticky">
+  <div class="dest__head">
+    <p class="eyebrow"><i></i>Routes / 2026 season</p>
+    <h2 class="h2"><span class="line"><span data-split>SIX LINES</span></span><span class="line"><span data-split>WORTH</span> <em data-split>the time</em></span></h2>
+  </div>
+  <div class="dest__track" id="dest-track">
+    <div class="dest__rail" id="dest-rail">
+      <article class="card" data-card="0" data-cursor="drag">
+        <div class="card__art card__art--coast"><div class="card__sun"></div><div class="card__wave"></div><div class="card__wave"></div><div class="card__wave"></div></div>
+        <div class="card__body">
+          <span class="card__no">01</span>
+          <h3>Kalvari Coast Line</h3>
+          <p>Salt air, cliff switchbacks and eleven fishing towns that still close for lunch.</p>
+          <ul><li>3 nights</li><li>640 km</li><li>Mar–Oct</li></ul>
+        </div>
+      </article>
+      <article class="card" data-card="1" data-cursor="drag">
+        <div class="card__art card__art--desert"><div class="card__sun card__sun--hot"></div><div class="card__dune"></div><div class="card__dune"></div><div class="card__dune"></div></div>
+        <div class="card__body">
+          <span class="card__no">02</span>
+          <h3>Amber Basin Crossing</h3>
+          <p>The long flat one. Dunes, mirage, and a sky so wide it stops feeling like weather.</p>
+          <ul><li>4 nights</li><li>980 km</li><li>Sep–Apr</li></ul>
+        </div>
+      </article>
+      <article class="card" data-card="2" data-cursor="drag">
+        <div class="card__art card__art--pass"><div class="card__peak"></div><div class="card__peak"></div><div class="card__pine"></div></div>
+        <div class="card__body">
+          <span class="card__no">03</span>
+          <h3>Serrat High Pass</h3>
+          <p>Eleven switchbacks, two tunnels, one bridge you will photograph badly and love anyway.</p>
+          <ul><li>2 nights</li><li>410 km</li><li>Jun–Sep</li></ul>
+        </div>
+      </article>
+      <article class="card" data-card="3" data-cursor="drag">
+        <div class="card__art card__art--night"><div class="card__moon"></div><div class="card__sky-city"></div></div>
+        <div class="card__body">
+          <span class="card__no">04</span>
+          <h3>Noctis Night Run</h3>
+          <p>Depart at dusk, arrive with the bakeries. Sleeper berths, no stops, one long window.</p>
+          <ul><li>1 night</li><li>520 km</li><li>All year</li></ul>
+        </div>
+      </article>
+      <article class="card" data-card="4" data-cursor="drag">
+        <div class="card__art card__art--lake"><div class="card__sun card__sun--pale"></div><div class="card__lake"></div><div class="card__peak card__peak--soft"></div></div>
+        <div class="card__body">
+          <span class="card__no">05</span>
+          <h3>Vell Lakes Loop</h3>
+          <p>A slow circle around four cold lakes, ending where it started, which is the whole idea.</p>
+          <ul><li>5 nights</li><li>760 km</li><li>May–Oct</li></ul>
+        </div>
+      </article>
+      <article class="card" data-card="5" data-cursor="drag">
+        <div class="card__art card__art--full"><div class="card__route"></div></div>
+        <div class="card__body">
+          <span class="card__no">06</span>
+          <h3>The Full Overland</h3>
+          <p>Every chapter, end to end. Coast to city, 3 900 km, eighteen days, one coach.</p>
+          <ul><li>18 nights</li><li>3 900 km</li><li>2 departures</li></ul>
+        </div>
+      </article>
+      <div class="dest__end">
+        <p>That's the whole season.</p>
+        <a class="btn" href="#plan" data-cursor="link" data-magnetic><span class="btn__fill"></span><span class="btn__label"><em>Plan yours</em><em>Plan yours</em></span></a>
+      </div>
+    </div>
+  </div>
+  <div class="dest__bar"><i id="dest-bar"></i></div>
+ </div>
+</section>
+
+<!-- ═══════════ FLEET ═══════════ -->
+<section class="fleet" id="fleet">
+  <div class="fleet__sticky">
+    <div class="fleet__left">
+      <p class="eyebrow"><i></i>The fleet</p>
+      <h2 class="h2"><span class="line"><span data-split>THREE</span></span><span class="line"><span data-split>COACHES.</span></span><span class="line"><em data-split>no more.</em></span></h2>
+      <div class="fleet__swap">
+        <div class="fleet__item is-on" data-fl="0">
+          <h3>The Longhaul</h3>
+          <p>Eighteen lie-flat berths, a galley, and a rear lounge with a window the size of a wall. Built for the crossings that don't stop.</p>
+          <dl>
+            <div><dt>Berths</dt><dd data-num="18">0</dd></div>
+            <div><dt>Range km</dt><dd data-num="1450">0</dd></div>
+            <div><dt>Windows</dt><dd data-num="22">0</dd></div>
+          </dl>
+        </div>
+        <div class="fleet__item" data-fl="1">
+          <h3>The Daylight</h3>
+          <p>Glass roof, twenty-four reclining seats, and a deliberately unhurried timetable. The coast and the pass, seen properly.</p>
+          <dl>
+            <div><dt>Seats</dt><dd data-num="24">0</dd></div>
+            <div><dt>Range km</dt><dd data-num="980">0</dd></div>
+            <div><dt>Roof m²</dt><dd data-num="14">0</dd></div>
+          </dl>
+        </div>
+        <div class="fleet__item" data-fl="2">
+          <h3>The Basin Runner</h3>
+          <p>Raised suspension, doubled water, and shade louvres that turn with the sun. The only one we take across the Amber.</p>
+          <dl>
+            <div><dt>Seats</dt><dd data-num="16">0</dd></div>
+            <div><dt>Water L</dt><dd data-num="420">0</dd></div>
+            <div><dt>Clearance cm</dt><dd data-num="38">0</dd></div>
+          </dl>
+        </div>
+      </div>
+      <div class="fleet__tabs">
+        <button data-ftab="0" class="is-on" data-cursor="link"><i></i>Longhaul</button>
+        <button data-ftab="1" data-cursor="link"><i></i>Daylight</button>
+        <button data-ftab="2" data-cursor="link"><i></i>Basin Runner</button>
+      </div>
+    </div>
+    <div class="fleet__right">
+      <div class="fleet__stage" id="fleet-stage">
+        <div class="fleet__glow"></div>
+        <svg class="fleet__bus" viewBox="0 0 720 300" id="fleet-bus" aria-hidden="true"></svg>
+        <div class="fleet__road"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ NUMBERS ═══════════ -->
+<section class="nums" id="numbers">
+  <div class="nums__intro">
+    <p class="eyebrow"><i></i>Fifteen years on the line</p>
+    <h2 class="h2"><span class="line"><span data-split>SLOW ADDS</span></span><span class="line"><em data-split>up.</em></span></h2>
+  </div>
+  <div class="nums__grid">
+    <div class="num"><b data-num="3900" data-suffix="">0</b><span>km of continuous route</span></div>
+    <div class="num"><b data-num="41" data-suffix="">0</b><span>towns the line stops in</span></div>
+    <div class="num"><b data-num="98" data-suffix="%">0</b><span>of guests book a second line</span></div>
+    <div class="num"><b data-num="15" data-suffix="">0</b><span>years, three coaches, one route</span></div>
+  </div>
+  <div class="nums__strip" data-ticker data-dir="1">
+    <div class="ticker__set"><span>NO CONNECTING FLIGHTS</span><b>✳</b><span>NO 5AM AIRPORTS</span><b>✳</b><span>NO RUSH</span><b>✳</b></div>
+  </div>
+</section>
+
+<!-- ═══════════ VOICES ═══════════ -->
+<section class="voices" id="voices">
+  <div class="voices__head">
+    <p class="eyebrow"><i></i>Voices from the back row</p>
+  </div>
+  <div class="voices__deck" id="voices-deck">
+    <figure class="voice" data-v="0" data-cursor="drag">
+      <blockquote>I have flown that distance in ninety minutes and remembered nothing about it. This took four days and I can still tell you what the light did at hour thirty.</blockquote>
+      <figcaption><b>Ines Karraway</b><span>Amber Basin Crossing, 2025</span></figcaption>
+    </figure>
+    <figure class="voice" data-v="1" data-cursor="drag">
+      <blockquote>The driver stopped the coach for eleven minutes on the pass so we could watch the sun go. Nobody asked him to. That's the entire company, right there.</blockquote>
+      <figcaption><b>Dov Menzies</b><span>Serrat High Pass, 2024</span></figcaption>
+    </figure>
+    <figure class="voice" data-v="2" data-cursor="drag">
+      <blockquote>Eighteen days on one coach with strangers sounds like a threat. By the coast it was the best week of the year and I'm booked again in March.</blockquote>
+      <figcaption><b>Priya Sundaram</b><span>The Full Overland, 2025</span></figcaption>
+    </figure>
+    <figure class="voice" data-v="3" data-cursor="drag">
+      <blockquote>Arriving into Noctis at 3am with the whole valley lit is the single most cinematic thing I have paid money for, and it cost less than the flight.</blockquote>
+      <figcaption><b>Emeka Ovbiagele</b><span>Noctis Night Run, 2026</span></figcaption>
+    </figure>
+  </div>
+  <div class="voices__nav">
+    <button id="v-prev" aria-label="Previous" data-cursor="link"><svg viewBox="0 0 24 24"><path d="M20 12H5M11 6l-6 6 6 6"/></svg></button>
+    <span class="voices__idx"><i id="v-cur">01</i> / <em id="v-tot">04</em></span>
+    <button id="v-next" aria-label="Next" data-cursor="link"><svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
+  </div>
+</section>
+
+<!-- ═══════════ PLAN ═══════════ -->
+<section class="plan" id="plan">
+  <div class="plan__grid">
+    <div class="plan__left">
+      <p class="eyebrow"><i></i>Plan a route</p>
+      <h2 class="h2"><span class="line"><span data-split>PICK TWO</span></span><span class="line"><span data-split>POINTS.</span></span><span class="line"><em data-split>we'll drive it.</em></span></h2>
+      <p class="plan__note">Choose a departure and an arrival. The line redraws itself, and we'll send the full timetable — berths, stops, weather windows — within a day.</p>
+    </div>
+    <div class="plan__right">
+      <div class="plan__row">
+        <span class="plan__k">From</span>
+        <div class="plan__opts" data-group="from">
+          <button data-stop="0" class="is-on" data-cursor="link">Kalvari</button>
+          <button data-stop="1" data-cursor="link">Amber</button>
+          <button data-stop="2" data-cursor="link">Serrat</button>
+        </div>
+      </div>
+      <div class="plan__row">
+        <span class="plan__k">To</span>
+        <div class="plan__opts" data-group="to">
+          <button data-stop="1" data-cursor="link">Amber</button>
+          <button data-stop="2" data-cursor="link">Serrat</button>
+          <button data-stop="3" class="is-on" data-cursor="link">Noctis</button>
+        </div>
+      </div>
+      <div class="plan__map">
+        <svg viewBox="0 0 620 190" id="plan-svg" aria-hidden="true">
+          <path id="plan-base" fill="none" d="M40 150 C 130 150 150 70 240 70 S 380 148 470 112 S 560 46 580 46"/>
+          <path id="plan-live" fill="none" d="M40 150 C 130 150 150 70 240 70 S 380 148 470 112 S 560 46 580 46"/>
+          <g id="plan-nodes"></g>
+          <g id="plan-bus"><use href="#bus-glyph"/></g>
+        </svg>
+      </div>
+      <div class="plan__out">
+        <div><i>Distance</i><b id="plan-km">1240 km</b></div>
+        <div><i>On board</i><b id="plan-time">4 nights</b></div>
+        <div><i>From</i><b id="plan-price">€1 180</b></div>
+      </div>
+      <a class="btn btn--big btn--full" href="mailto:route@traveller.line" data-cursor="link" data-magnetic>
+        <span class="btn__fill"></span>
+        <span class="btn__label"><em>Request the timetable</em><em>Request the timetable</em></span>
+        <span class="btn__arrow"><svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+      </a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ═══════════ FOOTER ═══════════ -->
+<footer class="foot" id="foot">
+  <div class="foot__top">
+    <div class="foot__col">
+      <h6>The line</h6>
+      <a href="#destinations" data-cursor="link">Routes</a>
+      <a href="#fleet" data-cursor="link">Fleet</a>
+      <a href="#journey" data-cursor="link">The journey</a>
+    </div>
+    <div class="foot__col">
+      <h6>Office</h6>
+      <a href="mailto:route@traveller.line" data-cursor="link">route@traveller.line</a>
+      <a href="tel:+10000000" data-cursor="link">+1 000 000 0000</a>
+      <span>Depot 4, Kalvari Coast Road</span>
+    </div>
+    <div class="foot__col">
+      <h6>Elsewhere</h6>
+      <a href="#" data-cursor="link">Instagram</a>
+      <a href="#" data-cursor="link">Journal</a>
+      <a href="#" data-cursor="link">Careers</a>
+    </div>
+    <div class="foot__col foot__col--now">
+      <h6>Now on the line</h6>
+      <p><b id="foot-clock">--:--:--</b><span>coach 02 · Serrat Pass · km 812</span></p>
+    </div>
+  </div>
+  <div class="foot__word" id="foot-word">
+    <svg viewBox="0 0 1200 190" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <defs>
+        <linearGradient id="footFill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="var(--patina)"/><stop offset="100%" stop-color="var(--ochre)"/>
+        </linearGradient>
+        <clipPath id="footClip"><rect id="footRect" x="0" y="190" width="1200" height="190"/></clipPath>
+      </defs>
+      <text x="600" y="150" text-anchor="middle" class="foot__outline">TRAVELLER</text>
+      <text x="600" y="150" text-anchor="middle" class="foot__solid" clip-path="url(#footClip)">TRAVELLER</text>
+    </svg>
+    <div class="foot__bus" id="foot-bus"><svg viewBox="0 0 40 24"><use href="#bus-glyph"/></svg></div>
+  </div>
+  <div class="foot__base">
+    <span>© 2026 Traveller Overland Ltd.</span>
+    <span>Built to be travelled, not skipped.</span>
+    <button id="totop" data-cursor="link" data-magnetic><span>Back to the depot</span><svg viewBox="0 0 24 24"><path d="M12 20V5M6 11l6-6 6 6"/></svg></button>
+  </div>
+</footer>
+
+<!-- ═══════════ SVG SPRITE ═══════════ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="bus-glyph">
+      <path d="M3 6h30a4 4 0 0 1 4 4v7H3z" fill="currentColor" opacity=".95"/>
+      <rect x="6" y="8.5" width="6" height="5" rx="1" fill="#0d0712" opacity=".55"/>
+      <rect x="14" y="8.5" width="6" height="5" rx="1" fill="#0d0712" opacity=".55"/>
+      <rect x="22" y="8.5" width="6" height="5" rx="1" fill="#0d0712" opacity=".55"/>
+      <rect x="30" y="8.5" width="5" height="5" rx="1" fill="#0d0712" opacity=".55"/>
+      <circle cx="10" cy="18" r="3" fill="currentColor"/>
+      <circle cx="28" cy="18" r="3" fill="currentColor"/>
+    </g>
+  </defs>
+</svg>
+
+<noscript><style>body.is-loading{opacity:1}.loader{display:none}</style></noscript>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

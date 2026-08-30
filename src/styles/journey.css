@@ -1,0 +1,146 @@
+/* ═══════════ THE JOURNEY — pinned cinematic sequence ═══════════ */
+.journey{position:relative;height:820vh;background:var(--void)}
+.journey__stage{
+  position:sticky;top:0;height:100svh;overflow:hidden;isolation:isolate;
+  background:var(--void);
+}
+
+/* — sky — */
+.sky{position:absolute;inset:0;z-index:0}
+.sky__grad{
+  position:absolute;inset:0;
+  background:linear-gradient(180deg,var(--s-a,#2A1330) 0%,var(--s-b,#7E3B4B) 58%,var(--s-c,#EFAE43) 100%);
+}
+.sky__band{
+  position:absolute;left:0;right:0;bottom:0;height:52%;
+  background:radial-gradient(120% 100% at var(--sun-x,70%) 100%, rgba(255,208,122,var(--glow,.30)) 0%, rgba(255,208,122,0) 62%);
+  mix-blend-mode:screen;
+}
+.stars{position:absolute;inset:0;z-index:1;opacity:0;pointer-events:none}
+
+/* — sun / moon — */
+.celestial{position:absolute;inset:0;z-index:1;pointer-events:none}
+.celestial__body{
+  position:absolute;top:0;left:0;width:170px;height:170px;margin:-85px 0 0 -85px;border-radius:50%;
+  background:radial-gradient(circle,var(--ochre-2) 0%,var(--ochre) 40%,rgba(239,174,67,.22) 62%,transparent 70%);
+  filter:blur(1px);will-change:transform;
+}
+.celestial__body--moon{
+  background:
+    radial-gradient(circle,#F6F1E6 0%,#F1EAE0 40%,rgba(241,234,224,0) 42%),
+    radial-gradient(circle,rgba(226,214,236,.34) 0%,rgba(226,214,236,0) 68%);
+  width:190px;height:190px;margin:-95px 0 0 -95px;opacity:0;
+}
+
+/* — parallax layers —
+   Each layer is exactly viewport-sized; the world scrolls past by
+   moving the SVG viewBox, so no 25 000px composited textures. */
+.jlayer{
+  position:absolute;left:0;top:-12%;width:100%;height:124%;
+  pointer-events:none;contain:strict;
+}
+.jlayer svg{width:100%;height:100%;max-width:none;display:block}
+
+/* night wiring — one custom property drives thousands of nodes */
+.journey__stage .win{opacity:calc(var(--win-a,0) * var(--k,1))}
+.journey__stage .win-lit{opacity:calc(var(--night,0) * var(--k,1))}
+.journey__stage .lamp-glow{opacity:calc(var(--night,0) * .9)}
+.journey__stage .lamp-cone{opacity:calc(var(--night,0) * .07)}
+.journey__stage #bus-beam{opacity:calc(var(--night,0) * .95)}
+.jlayer--far{z-index:2;opacity:.85}
+.jlayer--mid{z-index:3}
+.jlayer--road{z-index:4}
+.jlayer--near{z-index:6;filter:blur(1.6px)}
+
+/* wheels must spin about their own centre, not the SVG origin */
+.journey__stage .wheel{transform-box:fill-box;transform-origin:center;will-change:transform}
+
+/* — atmosphere — */
+.journey__fog{
+  position:absolute;inset:0;z-index:5;pointer-events:none;
+  background:linear-gradient(180deg,rgba(16,7,19,0) 40%,rgba(16,7,19,.28) 72%,rgba(16,7,19,.86) 100%);
+}
+.journey__vig{
+  position:absolute;inset:0;z-index:7;pointer-events:none;
+  background:radial-gradient(130% 100% at 50% 46%,transparent 42%,rgba(11,4,14,.62) 100%);
+}
+
+/* — chapters — */
+.chapters{position:absolute;inset:0;z-index:8;pointer-events:none}
+.chapters::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:min(58%,720px);
+  background:linear-gradient(90deg,rgba(11,4,14,.78) 0%,rgba(11,4,14,.52) 42%,rgba(11,4,14,0) 100%);
+}
+.chapter{
+  position:absolute;left:var(--pad);top:50%;transform:translateY(-52%);
+  width:min(430px,40vw);opacity:0;
+}
+.chapter__no{
+  font-family:var(--ff-mono);font-size:.63rem;letter-spacing:.28em;text-transform:uppercase;
+  color:var(--patina-2);display:block;margin-bottom:.9em;
+  text-shadow:0 2px 18px rgba(11,4,14,.9);
+}
+.chapter h2{
+  text-shadow:0 4px 40px rgba(11,4,14,.75);
+  font-weight:900;font-size:clamp(2.2rem,4.6vw,4.4rem);line-height:.88;
+  letter-spacing:-.04em;text-transform:uppercase;font-variation-settings:"wdth" 110;
+  margin-bottom:.42em;
+}
+.chapter h2 span,.chapter h2 em{display:block;overflow:hidden;padding-bottom:.04em}
+.chapter h2 em{
+  font-family:var(--ff-serif);font-style:italic;font-weight:300;text-transform:none;
+  color:var(--ochre-2);letter-spacing:-.02em;padding-left:.08em;
+  font-variation-settings:"SOFT" 30,"WONK" 1,"opsz" 144;
+}
+.chapter p{
+  color:var(--bone-2);font-size:clamp(.86rem,1vw,1rem);line-height:1.72;max-width:38ch;
+  text-shadow:0 2px 24px rgba(11,4,14,.9);
+}
+.chapter__meta{display:flex;gap:1.6em;margin-top:1.6em;flex-wrap:wrap}
+.chapter__meta li{display:flex;flex-direction:column;gap:.35em}
+.chapter__meta i{
+  font-family:var(--ff-mono);font-style:normal;font-size:.56rem;letter-spacing:.24em;
+  text-transform:uppercase;color:var(--mist);
+}
+.chapter__meta b{font-family:var(--ff-mono);font-size:.8rem;font-weight:400;color:var(--bone);letter-spacing:.04em}
+
+/* — HUD — */
+.hud{
+  position:absolute;left:var(--pad);right:var(--pad);bottom:clamp(18px,3.4vh,34px);z-index:9;
+  display:grid;grid-template-columns:1fr minmax(220px,42%) 1fr;align-items:end;gap:clamp(14px,3vw,44px);
+  font-family:var(--ff-mono);
+}
+.hud__k{
+  display:block;font-size:.55rem;letter-spacing:.26em;text-transform:uppercase;color:var(--mist-dim);
+  margin-bottom:.5em;
+}
+.hud__v{display:flex;align-items:baseline;gap:.35em}
+.hud__v i{font-style:normal;font-size:clamp(1.3rem,2.4vw,2.1rem);line-height:1;color:var(--bone);font-variant-numeric:tabular-nums}
+.hud__v em{font-style:normal;font-size:.66rem;color:var(--patina);letter-spacing:.14em}
+.hud__r{text-align:right}
+.hud__r .hud__v{justify-content:flex-end}
+.hud__prog{height:1px;background:var(--rule-2);position:relative;width:100%}
+.hud__prog i{position:absolute;left:0;top:0;height:1px;width:0%;background:linear-gradient(90deg,var(--patina),var(--ochre));display:block}
+.hud__prog::after{
+  content:"";position:absolute;top:-2px;left:var(--dot,0%);width:5px;height:5px;border-radius:50%;
+  background:var(--ochre);box-shadow:0 0 12px var(--ochre);transform:translateX(-50%);
+}
+.hud__stops{display:flex;justify-content:space-between;margin-top:.85em}
+.hud__stops span{
+  font-size:.55rem;letter-spacing:.2em;text-transform:uppercase;color:var(--mist-dim);
+  transition:color .4s var(--ease);
+}
+.hud__stops span.is-on{color:var(--ochre)}
+.journey__hint{
+  position:absolute;left:50%;top:calc(50% + 16vh);transform:translateX(-50%);z-index:9;
+  display:flex;align-items:center;gap:.7em;
+  font-family:var(--ff-mono);font-size:.6rem;letter-spacing:.24em;text-transform:uppercase;color:var(--mist);
+}
+.journey__hint i{width:22px;height:1px;background:var(--patina);display:block}
+
+@media (max-width:900px){
+  .chapter{width:min(360px,74vw)}
+  .hud{grid-template-columns:1fr;gap:12px}
+  .hud__r{text-align:left}
+  .hud__r .hud__v{justify-content:flex-start}
+}

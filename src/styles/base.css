@@ -1,0 +1,111 @@
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);
+  color:var(--fg);
+  font-family:var(--ff-sans);
+  font-size:16px;
+  line-height:1.55;
+  font-variation-settings:"wdth" 100;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+body.is-loading{overflow:hidden;height:100vh}
+body.menu-open{overflow:hidden}
+img,svg,canvas{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+ul,ol,dl,dd{margin:0;padding:0;list-style:none}
+h1,h2,h3,h4,h5,h6,p,figure,blockquote{margin:0}
+::selection{background:var(--patina);color:var(--void)}
+:focus-visible{outline:2px solid var(--patina);outline-offset:4px;border-radius:2px}
+
+/* ── scrollbar ── */
+::-webkit-scrollbar{width:9px}
+::-webkit-scrollbar-track{background:var(--void-2)}
+::-webkit-scrollbar-thumb{background:var(--plum-3);border-radius:9px}
+::-webkit-scrollbar-thumb:hover{background:var(--mauve)}
+
+/* ── typographic primitives ── */
+.h2{
+  font-family:var(--ff-sans);
+  font-weight:800;
+  font-size:clamp(2.6rem,7.4vw,7.4rem);
+  line-height:.92;
+  letter-spacing:-.035em;
+  text-transform:uppercase;
+  font-variation-settings:"wdth" 108;
+}
+.h2 .line{display:block;overflow:hidden;padding-bottom:.06em}
+.h2 em{
+  font-family:var(--ff-serif);
+  font-style:italic;
+  font-weight:400;
+  text-transform:none;
+  letter-spacing:-.02em;
+  color:var(--ochre);
+  font-variation-settings:"SOFT" 20,"WONK" 1,"opsz" 120;
+}
+.eyebrow{
+  font-family:var(--ff-mono);
+  font-size:.7rem;
+  letter-spacing:.26em;
+  text-transform:uppercase;
+  color:var(--mist);
+  display:flex;align-items:center;gap:.8em;
+}
+.eyebrow i{
+  width:26px;height:1px;background:var(--patina);display:block;flex:none;
+  transform-origin:left center;
+}
+.char{display:inline-block;will-change:transform}
+.word{display:inline-block;overflow:hidden;padding-bottom:.02em}
+
+/* ── grain + scanlines ── */
+.grain{
+  position:fixed;inset:-60%;z-index:9000;pointer-events:none;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='3'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grain 900ms steps(4) infinite;
+  mix-blend-mode:overlay;
+}
+@keyframes grain{
+  0%{transform:translate(0,0)}25%{transform:translate(-3%,2%)}
+  50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-2%)}
+  100%{transform:translate(0,0)}
+}
+.scanlines{
+  position:fixed;inset:0;z-index:8999;pointer-events:none;opacity:.35;
+  background:repeating-linear-gradient(to bottom,rgba(0,0,0,.14) 0 1px,transparent 1px 3px);
+  mix-blend-mode:multiply;
+}
+
+/* ── buttons ── */
+.btn{
+  position:relative;display:inline-flex;align-items:center;gap:.9em;
+  padding:.95em 1.6em;border:1px solid var(--rule-2);border-radius:100px;
+  font-family:var(--ff-mono);font-size:.76rem;letter-spacing:.16em;text-transform:uppercase;
+  overflow:hidden;isolation:isolate;color:var(--bone);
+}
+.btn--big{padding:1.15em 2.1em;font-size:.82rem}
+.btn--full{width:100%;justify-content:center}
+.btn__fill{
+  position:absolute;inset:0;z-index:-1;border-radius:inherit;
+  background:linear-gradient(100deg,var(--patina),var(--patina-2));
+  transform:translateY(101%);
+}
+.btn__label{display:block;position:relative;overflow:hidden;height:1.3em;line-height:1.3}
+.btn__label em{display:block;font-style:normal;line-height:1.3}
+.btn__arrow{width:1.15em;height:1.15em;overflow:hidden;position:relative}
+.btn__arrow svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.btn:hover{border-color:transparent}
+
+/* ── section frame ── */
+.sec-pad{padding:clamp(90px,13vh,190px) var(--pad)}
+.rule{height:1px;background:var(--rule);width:100%}
+
+@media (prefers-reduced-motion:reduce){
+  .grain{animation:none}
+  *{scroll-behavior:auto!important}
+}

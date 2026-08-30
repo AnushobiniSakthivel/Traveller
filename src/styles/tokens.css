@@ -1,0 +1,56 @@
+/* ══════════════════════════════════════════════════════════════
+   TRAVELLER — palette "NOCTURNE AUBERGINE"
+   Deep aubergine ground · verdigris patina · marigold ochre ·
+   smoked lilac · warm bone. Deliberately not the usual
+   travel-site navy/teal/orange.
+   ══════════════════════════════════════════════════════════════ */
+:root{
+  /* ground */
+  --void:      #100713;
+  --void-2:    #170C1D;
+  --plum:      #1F1028;
+  --plum-2:    #2C1738;
+  --plum-3:    #3A2049;
+  --mauve:     #4E2E60;
+
+  /* accents */
+  --patina:    #38BFA2;
+  --patina-2:  #7FE0C8;
+  --patina-dk: #1B6D5C;
+  --ochre:     #EFAE43;
+  --ochre-2:   #FFD07A;
+  --ochre-dk:  #A76F1E;
+  --clay:      #C96B4E;
+
+  /* neutrals */
+  --bone:      #F4EEE3;
+  --bone-2:    #DCD2C4;
+  --mist:      #AC98B8;
+  --mist-dim:  #7A6685;
+
+  /* semantic */
+  --bg:        var(--void);
+  --fg:        var(--bone);
+  --muted:     var(--mist);
+  --rule:      rgba(172,152,184,.16);
+  --rule-2:    rgba(172,152,184,.30);
+  --glass:     rgba(31,16,40,.62);
+
+  /* sky phases for the journey */
+  --sky-dawn-a:  #2A1330;  --sky-dawn-b:  #7E3B4B;  --sky-dawn-c: #EFAE43;
+  --sky-noon-a:  #2E6E86;  --sky-noon-b:  #86C7C2;  --sky-noon-c: #F6E2B8;
+  --sky-dusk-a:  #241033;  --sky-dusk-b:  #6B2547;  --sky-dusk-c: #D97C3F;
+  --sky-night-a: #07040C;  --sky-night-b: #150B22;  --sky-night-c: #2A1740;
+
+  /* type */
+  --ff-sans: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --ff-serif:"Fraunces", "Times New Roman", Georgia, serif;
+  --ff-mono: "Space Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  /* rhythm */
+  --pad: clamp(18px, 4.2vw, 76px);
+  --maxw: 1560px;
+  --ease: cubic-bezier(.22,.61,.36,1);
+  --ease-io: cubic-bezier(.76,0,.24,1);
+  --header-h: 78px;
+}
