@@ -36,6 +36,12 @@
   --rule-2:    rgba(172,152,184,.30);
   --glass:     rgba(31,16,40,.62);
 
+  /* panels float over the world, so every fill is translucent */
+  --panel:     rgba(18,9,23,.60);
+  --panel-2:   rgba(31,16,40,.52);
+  --panel-3:   rgba(11,4,14,.74);
+  --panel-hi:  rgba(58,32,73,.42);
+
   /* sky phases for the journey */
   --sky-dawn-a:  #2A1330;  --sky-dawn-b:  #7E3B4B;  --sky-dawn-c: #EFAE43;
   --sky-noon-a:  #2E6E86;  --sky-noon-b:  #86C7C2;  --sky-noon-c: #F6E2B8;
@@ -47,10 +53,23 @@
   --ff-serif:"Fraunces", "Times New Roman", Georgia, serif;
   --ff-mono: "Space Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
 
+  /* type scale — deliberately compact; nothing shouts */
+  --fs-nano:    .5rem;      /* tiny mono keys */
+  --fs-micro:   .56rem;
+  --fs-mono:    .62rem;     /* standard mono label */
+  --fs-small:   .78rem;
+  --fs-body:    clamp(.84rem, .88vw, .92rem);
+  --fs-lead:    clamp(.86rem, .96vw, .98rem);
+  --fs-h3:      clamp(1.02rem, 1.25vw, 1.24rem);
+  --fs-h2:      clamp(1.7rem, 3.9vw, 3.3rem);
+  --fs-display: clamp(2rem, 5.1vw, 4.7rem);
+
   /* rhythm */
-  --pad: clamp(18px, 4.2vw, 76px);
-  --maxw: 1560px;
+  --pad: clamp(16px, 3.4vw, 58px);
+  --maxw: 1480px;
   --ease: cubic-bezier(.22,.61,.36,1);
   --ease-io: cubic-bezier(.76,0,.24,1);
-  --header-h: 78px;
+  --spring: linear(0,.28 8%,.66 17%,.93 24%,1.04 30%,1.06 37%,1.02 49%,.996 65%,1);
+  --header-h: 64px;
+  --sec-pad: clamp(58px, 8.5vh, 112px);
 }

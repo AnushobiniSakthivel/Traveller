@@ -36,15 +36,18 @@ function pine(x, y, h, fill) {
   return `<path d="${d}L${p2(x)},${p2(y - h)}Z" fill="${fill}"/>`;
 }
 function coach(x, y, sc, body, band) {
+  let win = '';
+  for (let i = 0; i < 7; i++) win += `<rect x="${-31 + i * 7.6}" y="${-19}" width="6" height="7" rx="1.4" fill="#0A1216" opacity=".92"/>`;
   return `<g transform="translate(${x},${y}) scale(${sc})">
-    <path d="M-30,-16 h52 q8,0 8,8 v8 h-60 Z" fill="${body}"/>
-    <rect x="-30" y="-6" width="60" height="6" fill="${band}"/>
-    <g fill="#0B0410" opacity=".75">
-      <rect x="-26" y="-13" width="7" height="6" rx="1"/><rect x="-17" y="-13" width="7" height="6" rx="1"/>
-      <rect x="-8" y="-13" width="7" height="6" rx="1"/><rect x="1" y="-13" width="7" height="6" rx="1"/>
-      <rect x="10" y="-13" width="7" height="6" rx="1"/>
-    </g>
-    <circle cx="-20" cy="0" r="4" fill="#0B0410"/><circle cx="18" cy="0" r="4" fill="#0B0410"/>
+    <ellipse cx="-1" cy="0" rx="34" ry="1.8" fill="#000" opacity=".35"/>
+    <path d="M-34,-2 L-34,-19 Q-34,-23 -30,-23 L22,-23 Q31,-23 33,-18 L36,-9 Q37,-2 32,-2 Z" fill="${body}"/>
+    <path d="M-34,-2 L-34,-8 L8,-8 Q20,-8 24,-13 L36,-13 L37,-4 Q37,-2 32,-2 Z" fill="${band}"/>
+    ${win}
+    <path d="M23,-19 L31,-19 L33,-11 L23,-11 Z" fill="#0A1216" opacity=".92"/>
+    <rect x="14" y="-19" width="6" height="16" rx="1.6" fill="none" stroke="#0B0410" stroke-width=".8" opacity=".45"/>
+    <rect x="-30" y="-25" width="34" height="2.4" rx="1.2" fill="#2C1738" opacity=".8"/>
+    <circle cx="-22" cy="-2" r="4.6" fill="#0A0410"/><circle cx="-22" cy="-2" r="2" fill="#AC98B8"/>
+    <circle cx="21" cy="-2" r="4.6" fill="#0A0410"/><circle cx="21" cy="-2" r="2" fill="#AC98B8"/>
   </g>`;
 }
 function road(y, tilt, tarmac, dash) {

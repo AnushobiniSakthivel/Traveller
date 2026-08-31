@@ -56,12 +56,35 @@ export default function initNav() {
     a.addEventListener('click', (e) => { e.preventDefault(); scrollTo(a.getAttribute('href'), -60); });
   });
 
+  /* the booking rail rides along once the hero is gone, and steps
+     out of the way while you are actually inside the form */
+  const rail = document.getElementById('rail');
+  if (rail && !reduced) {
+    const showRail = (on) => gsap.to(rail, {
+      y: on ? 0 : '140%', opacity: on ? 1 : 0, duration: 0.65, ease: on ? 'brake' : 'travel',
+      overwrite: true, onStart: () => rail.classList.toggle('is-on', on)
+    });
+    gsap.set(rail, { y: '140%', opacity: 0 });
+    let past = false, inForm = false;
+    const update = () => showRail(past && !inForm);
+    ScrollTrigger.create({
+      trigger: '#hero', start: 'bottom 60%',
+      onEnter: () => { past = true; update(); },
+      onLeaveBack: () => { past = false; update(); }
+    });
+    ScrollTrigger.create({
+      trigger: '#plan', start: 'top 80%', end: 'bottom 20%',
+      onToggle: (self) => { inForm = self.isActive; update(); }
+    });
+  }
+
   const bar = document.getElementById('progress-bar');
   ScrollTrigger.create({
     start: 0, end: 'max',
     onUpdate: (self) => {
       head.classList.toggle('is-stuck', self.scroll() > 80);
-      if (bar) bar.style.width = `${(self.progress * 100).toFixed(2)}%`;
+      const pct = (self.progress * 100).toFixed(2);
+      if (bar) bar.style.width = `${pct}%`;
     }
   });
 

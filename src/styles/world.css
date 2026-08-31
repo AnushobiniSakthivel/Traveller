@@ -1,0 +1,176 @@
+/* ═══════════════════════════════════════════════════════════════
+   THE WORLD — one fixed stage, the length of the whole document.
+   ═══════════════════════════════════════════════════════════════ */
+.world{
+  position:fixed;inset:0;z-index:0;overflow:hidden;isolation:isolate;
+  pointer-events:none;background:var(--void);
+  contain:layout paint size;
+}
+.world__cam{position:absolute;inset:0;will-change:transform}
+
+/* — sky — */
+.sky{position:absolute;left:0;right:0;top:-22%;height:144%;z-index:0}
+.sky__grad{
+  position:absolute;inset:0;
+  background:linear-gradient(180deg,var(--s-a,#2A1330) 0%,var(--s-b,#7E3B4B) 58%,var(--s-c,#EFAE43) 100%);
+}
+.sky__band{
+  position:absolute;left:0;right:0;bottom:0;height:52%;
+  background:radial-gradient(120% 100% at var(--sun-x,70%) 100%, rgba(255,208,122,var(--glow,.30)) 0%, rgba(255,208,122,0) 62%);
+  mix-blend-mode:screen;
+}
+.stars{position:absolute;inset:0;z-index:1;opacity:0;pointer-events:none}
+
+/* — sun / moon — */
+.celestial{position:absolute;inset:0;z-index:1;pointer-events:none}
+.celestial__body{
+  position:absolute;top:0;left:0;width:170px;height:170px;margin:-85px 0 0 -85px;border-radius:50%;
+  background:radial-gradient(circle,var(--ochre-2) 0%,var(--ochre) 40%,rgba(239,174,67,.22) 62%,transparent 70%);
+  filter:blur(1px);will-change:transform;
+}
+.celestial__body--moon{
+  background:
+    radial-gradient(circle,#F6F1E6 0%,#F1EAE0 40%,rgba(241,234,224,0) 42%),
+    radial-gradient(circle,rgba(226,214,236,.34) 0%,rgba(226,214,236,0) 68%);
+  width:190px;height:190px;margin:-95px 0 0 -95px;opacity:0;
+}
+
+/* — parallax layers —
+   Each layer is exactly viewport-sized; the world scrolls past by
+   moving the SVG viewBox, so no 25 000px composited textures. */
+.jlayer{
+  position:absolute;left:0;top:-12%;width:100%;height:124%;
+  pointer-events:none;contain:strict;
+}
+.jlayer svg{width:100%;height:100%;max-width:none;display:block}
+.jlayer--far{z-index:2;opacity:.85}
+.jlayer--mid{z-index:3}
+.jlayer--road{z-index:4}
+.jlayer--near{z-index:6;filter:blur(1.6px)}
+
+/* night wiring — one custom property drives thousands of nodes */
+.world .win{opacity:calc(var(--win-a,0) * var(--k,1))}
+.world .win-lit{opacity:calc(var(--night,0) * var(--k,1) * .55)}
+.world .pax{opacity:calc(.25 + var(--night,0) * var(--k,1) * .75)}
+.world .lamp-glow{opacity:calc(var(--night,0) * .9)}
+.world .lamp-cone{opacity:calc(var(--night,0) * .07)}
+.world .bus-halo{opacity:calc(var(--night,0) * .85)}
+.world #bus-beam{opacity:calc(var(--night,0) * .95)}
+.world #bus-head{filter:drop-shadow(0 0 calc(var(--night,0) * 7px) var(--ochre-2))}
+
+/* wheels must spin about their own centre, not the SVG origin */
+.world .wheel{transform-box:fill-box;transform-origin:center;will-change:transform}
+
+/* — atmosphere — pinned to the frame, not to the camera — */
+.world__fog{
+  position:absolute;inset:0;z-index:10;pointer-events:none;
+  background:linear-gradient(180deg,rgba(16,7,19,0) 46%,rgba(16,7,19,.18) 74%,rgba(16,7,19,.58) 100%);
+}
+.world__vig{
+  position:absolute;inset:0;z-index:11;pointer-events:none;
+  background:radial-gradient(132% 104% at 50% 46%,transparent 46%,rgba(11,4,14,.52) 100%);
+}
+
+/* — the scrim that closes over the world while you read — */
+.veil{
+  position:absolute;inset:0;z-index:20;pointer-events:none;opacity:1;
+  background:
+    radial-gradient(120% 86% at 50% 6%,rgba(58,32,73,.5) 0%,rgba(16,7,19,0) 66%),
+    radial-gradient(90% 60% at 84% 96%,rgba(27,109,92,.16) 0%,rgba(16,7,19,0) 70%),
+    linear-gradient(180deg,var(--void) 0%,var(--void-2) 44%,var(--void) 100%);
+}
+
+/* — chapters — */
+.chapters{position:absolute;inset:0;z-index:30;pointer-events:none}
+.chapters::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:min(58%,720px);
+  background:linear-gradient(90deg,rgba(11,4,14,.62) 0%,rgba(11,4,14,.34) 42%,rgba(11,4,14,0) 100%);
+  opacity:var(--ch-scrim,1);
+}
+.chapter{
+  position:absolute;left:var(--pad);top:50%;transform:translateY(-52%);
+  width:min(380px,36vw);opacity:0;
+}
+.chapter__no{
+  font-family:var(--ff-mono);font-size:var(--fs-nano);letter-spacing:.26em;text-transform:uppercase;
+  color:var(--patina-2);display:block;margin-bottom:.8em;
+  text-shadow:0 2px 18px rgba(11,4,14,.9);
+}
+.chapter h2{
+  text-shadow:0 4px 40px rgba(11,4,14,.75);
+  font-weight:900;font-size:clamp(1.55rem,2.9vw,2.55rem);line-height:.94;
+  letter-spacing:-.035em;text-transform:uppercase;font-variation-settings:"wdth" 108;
+  margin-bottom:.5em;
+}
+.chapter h2 span,.chapter h2 em{display:block;overflow:hidden;padding-bottom:.04em}
+.chapter h2 em{
+  font-family:var(--ff-serif);font-style:italic;font-weight:300;text-transform:none;
+  color:var(--ochre-2);letter-spacing:-.02em;padding-left:.08em;
+  font-variation-settings:"SOFT" 30,"WONK" 1,"opsz" 144;
+}
+.chapter p{
+  color:var(--bone-2);font-size:var(--fs-body);line-height:1.7;max-width:40ch;
+  text-shadow:0 2px 24px rgba(11,4,14,.9);
+}
+.chapter__meta{display:flex;gap:1.3em;margin-top:1.3em;flex-wrap:wrap}
+.chapter__meta li{display:flex;flex-direction:column;gap:.35em}
+.chapter__meta i{
+  font-family:var(--ff-mono);font-style:normal;font-size:var(--fs-nano);letter-spacing:.22em;
+  text-transform:uppercase;color:var(--mist);
+}
+.chapter__meta b{font-family:var(--ff-mono);font-size:var(--fs-mono);font-weight:400;color:var(--bone);letter-spacing:.04em}
+
+/* — the trip computer, on screen for the whole drive — */
+.hud{
+  position:absolute;left:var(--pad);right:var(--pad);bottom:clamp(14px,2.6vh,26px);z-index:31;
+  display:grid;grid-template-columns:1fr minmax(220px,42%) 1fr;align-items:end;gap:clamp(14px,3vw,44px);
+  font-family:var(--ff-mono);pointer-events:none;
+}
+.hud__k{
+  display:block;font-size:var(--fs-nano);letter-spacing:.24em;text-transform:uppercase;color:var(--mist-dim);
+  margin-bottom:.45em;
+}
+.hud__v{display:flex;align-items:baseline;gap:.35em}
+.hud__v i{font-style:normal;font-size:clamp(1.05rem,1.6vw,1.5rem);line-height:1;color:var(--bone);font-variant-numeric:tabular-nums}
+.hud__v em{font-style:normal;font-size:var(--fs-nano);color:var(--patina);letter-spacing:.14em}
+.hud__r{text-align:right}
+.hud__r .hud__v{justify-content:flex-end}
+.hud__prog{height:1px;background:var(--rule-2);position:relative;width:100%}
+.hud__prog i{position:absolute;left:0;top:0;height:1px;width:0%;background:linear-gradient(90deg,var(--patina),var(--ochre));display:block}
+.hud__prog::after{
+  content:"";position:absolute;top:-2px;left:var(--dot,0%);width:5px;height:5px;border-radius:50%;
+  background:var(--ochre);box-shadow:0 0 12px var(--ochre);transform:translateX(-50%);
+}
+.hud__stops{display:flex;justify-content:space-between;margin-top:.85em}
+.hud__stops span{
+  font-size:var(--fs-nano);letter-spacing:.18em;text-transform:uppercase;color:var(--mist-dim);
+  transition:color .4s var(--ease);
+}
+.hud__stops span.is-on{color:var(--ochre)}
+
+/* ═══════════ the sections that simply hold road ═══════════ */
+.journey{position:relative;height:640vh}
+
+/* the two interludes where the world reopens between blocks */
+.brk{position:relative}
+#brk-pass{height:190vh}
+#brk-city{height:150vh}
+
+@media (max-width:900px){
+  .chapter{width:min(380px,84vw)}
+  .chapters::before{
+    width:100%;
+    background:linear-gradient(180deg,rgba(11,4,14,0) 8%,rgba(11,4,14,.72) 34%,rgba(11,4,14,.72) 74%,rgba(11,4,14,0) 96%);
+  }
+  /* one compact row, so it never lands on the coach */
+  .hud{grid-template-columns:auto 1fr auto;align-items:end;gap:12px;bottom:12px}
+  .hud__k{font-size:.46rem;letter-spacing:.18em;margin-bottom:.35em}
+  .hud__v i{font-size:1.05rem}
+  .hud__v em{font-size:.54rem}
+  .hud__stops{display:none}
+  .hud__r{text-align:right}
+  .hud__r .hud__v{justify-content:flex-end}
+  .journey{height:520vh}
+  #brk-pass{height:150vh}
+  #brk-city{height:130vh}
+}
