@@ -1,32 +1,35 @@
 /* ══════════════════════════════════════════════════════════════
    FLEET — three coaches, one silhouette.
 
-   The shell, the livery and the glazing run are morphed between
-   variants with MorphSVG; everything that can't morph (wheels,
-   pillars, lamps) is cross-faded underneath, so the coach appears
-   to grow and settle rather than to be swapped.
+   One coach, three fit-outs. The body, the wheels and the glazing
+   run never change: switching variants cross-fades what is inside
+   the shell and runs a light down the flank, so the proportions
+   stay put and only the specification moves.
    ══════════════════════════════════════════════════════════════ */
 import { gsap, ScrollTrigger, reduced } from './core.js';
-import MorphSVGPlugin from 'gsap/MorphSVGPlugin';
 import { revealChars, revealFade, countTo } from './util.js';
-
-gsap.registerPlugin(MorphSVGPlugin);
 
 const GROUND = 272;
 
-/* Longhaul · Daylight · Basin Runner — same anatomy, different proportions */
+/* Longhaul · Daylight · Basin Runner.
+   One envelope, three fit-outs. Earlier the three variants had
+   different lengths and ride heights, so the coach visibly grew and
+   shrank as you scrolled — which reads as a glitch, not a feature.
+   The body is now identical in every variant and only what is inside
+   it changes: how many window bays, a glass roof, or shade louvres. */
+const BODY = {
+  x0: 44, x1: 686, roof: 86, head: 106, sill: 168, belt: 176, bay: 196, skirt: 236,
+  axR: 150, axF: 566, wr: 34, arch: 44, roofPod: [232, 452]
+};
 const V = [
-  { x0: 30,  x1: 694, roof: 88,  head: 108, sill: 168, belt: 176, bay: 196, skirt: 236,
-    axR: 138, axF: 574, wr: 33, arch: 43, pillars: 9, roofPod: [220, 470] },
-  { x0: 52,  x1: 680, roof: 74,  head: 92,  sill: 172, belt: 180, bay: 198, skirt: 236,
-    axR: 158, axF: 566, wr: 31, arch: 41, pillars: 8, roofPod: [250, 430] },
-  { x0: 88,  x1: 652, roof: 92,  head: 112, sill: 166, belt: 174, bay: 190, skirt: 222,
-    axR: 190, axF: 540, wr: 41, arch: 51, pillars: 7, roofPod: [260, 420] }
+  { ...BODY, pillars: 9, fit: 'rack' },
+  { ...BODY, pillars: 8, fit: 'glassroof' },
+  { ...BODY, pillars: 7, fit: 'louvres' }
 ];
 
 const r1 = (n) => Math.round(n * 10) / 10;
 
-/* the shell: identical command sequence in every variant so it morphs cleanly */
+/* the one body every variant shares */
 function shell(v) {
   const { x0, x1, roof, skirt } = v;
   return `M${x0},${skirt}`
@@ -81,12 +84,11 @@ function trim(i) {
   for (let k = 1; k < v.pillars; k++) {
     s += `<rect x="${r1(a + k * step - 3)}" y="${head - 2}" width="6" height="${sill - head + 4}" fill="var(--bone)"/>`;
   }
-  /* a glass roof strip only the Daylight has */
-  if (i === 1) s += `<rect x="${a + 16}" y="${roof + 5}" width="${b - a - 32}" height="9" rx="4.5" fill="#0B1417" opacity=".75"/>`;
-  /* shade louvres only the Basin Runner has */
-  if (i === 2) for (let k = 0; k < v.pillars; k++) {
-    s += `<rect x="${r1(a + 6 + k * step)}" y="${head + 6}" width="${r1(step - 12)}" height="5" rx="2.5" fill="var(--ochre)" opacity=".8"/>`;
+  if (v.fit === 'glassroof') s += `<rect x="${a + 16}" y="${roof + 5}" width="${b - a - 32}" height="9" rx="4.5" fill="#12181A" opacity=".75"/>`;
+  if (v.fit === 'louvres') for (let k = 0; k < v.pillars; k++) {
+    s += `<rect x="${r1(a + 6 + k * step)}" y="${head + 6}" width="${r1(step - 12)}" height="5" rx="2.5" fill="var(--ochre)" opacity=".85"/>`;
   }
+  if (v.fit === 'rack') s += `<rect x="${a + 40}" y="${roof - 20}" width="${b - a - 120}" height="7" rx="3.5" fill="var(--plum-2)" opacity=".9"/>`;
 
   /* driver's window + entrance door */
   s += `<path d="M${x1 - 104},${head} L${x1 - 62},${head} L${x1 - 54},${sill} L${x1 - 104},${sill} Z" fill="url(#flGlass)"/>`;
@@ -95,7 +97,7 @@ function trim(i) {
 
   /* chrome beltline + luggage bays */
   s += `<rect x="${x0}" y="${belt - 4}" width="${x1 - x0}" height="4" fill="url(#flChrome)" opacity=".55"/>`;
-  s += `<rect x="${axR + arch + 12}" y="${bay}" width="${r1((axF - arch) - (axR + arch) - 34)}" height="${skirt - bay - 6}" rx="5" fill="#0B0410" opacity=".22"/>`;
+  s += `<rect x="${axR + arch + 12}" y="${bay}" width="${r1((axF - arch) - (axR + arch) - 34)}" height="${skirt - bay - 6}" rx="5" fill="#191614" opacity=".22"/>`;
 
   /* roof pod + aerial */
   s += `<rect x="${v.roofPod[0]}" y="${roof - 14}" width="${v.roofPod[1] - v.roofPod[0]}" height="15" rx="6" fill="var(--plum-2)"/>`;
@@ -129,15 +131,15 @@ function alloys(i) {
       const ang = (k / 6) * Math.PI * 2;
       spokes += `<path d="M${r1(cx + Math.cos(ang) * r * 0.22)},${r1(cy + Math.sin(ang) * r * 0.22)} `
         + `L${r1(cx + Math.cos(ang) * r * 0.58)},${r1(cy + Math.sin(ang) * r * 0.58)}" `
-        + `stroke="#0B0410" stroke-width="${r1(r * 0.17)}" stroke-linecap="round"/>`;
+        + `stroke="#191614" stroke-width="${r1(r * 0.17)}" stroke-linecap="round"/>`;
     }
     return `<g class="fb-wheel">
-      <circle cx="${cx}" cy="${cy}" r="${r}" fill="#0A0410"/>
-      <circle cx="${cx}" cy="${cy}" r="${r1(r * 0.92)}" fill="none" stroke="#33203D" stroke-width="2"/>
-      <circle cx="${cx}" cy="${cy}" r="${r1(r * 0.66)}" fill="var(--mist)"/>
+      <circle cx="${cx}" cy="${cy}" r="${r}" fill="#090807"/>
+      <circle cx="${cx}" cy="${cy}" r="${r1(r * 0.92)}" fill="none" stroke="#2E2A26" stroke-width="2"/>
+      <circle cx="${cx}" cy="${cy}" r="${r1(r * 0.66)}" fill="var(--bone-2)"/>
       <circle cx="${cx}" cy="${cy}" r="${r1(r * 0.66)}" fill="none" stroke="#F4EEE3" stroke-width="1" opacity=".4"/>
       ${spokes}
-      <circle cx="${cx}" cy="${cy}" r="${r1(r * 0.2)}" fill="#1A1022"/>
+      <circle cx="${cx}" cy="${cy}" r="${r1(r * 0.2)}" fill="#221F1C"/>
     </g>`;
   }).join('');
 }
@@ -165,6 +167,13 @@ export default function initFleet() {
         <stop offset="0%" stop-color="#fff" stop-opacity=".8"/>
         <stop offset="100%" stop-color="#4A3355" stop-opacity=".7"/>
       </linearGradient>
+      <linearGradient id="flSweep" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#fff" stop-opacity="0"/>
+        <stop offset="45%" stop-color="#fff" stop-opacity=".5"/>
+        <stop offset="55%" stop-color="#fff" stop-opacity=".62"/>
+        <stop offset="100%" stop-color="#fff" stop-opacity="0"/>
+      </linearGradient>
+      <clipPath id="flClip"><path d="${shell(BODY)}"/></clipPath>
     </defs>
     <ellipse id="fb-shadow" cx="360" cy="${GROUND + 8}" rx="290" ry="12" fill="#000" opacity=".45"/>
     <path id="fb-shell" d="${shell(V[0])}" fill="var(--bone)"/>
@@ -175,6 +184,8 @@ export default function initFleet() {
     <text id="fb-word" x="${V[0].axR + V[0].arch + 26}" y="${V[0].skirt - 14}" font-family="Archivo, sans-serif"
           font-weight="800" font-size="25" letter-spacing="6" fill="var(--void)" opacity=".85">TRAVELLER</text>
     <g id="fb-wheels">${alloys(0)}</g>
+    <g clip-path="url(#flClip)"><rect id="fb-sweep" x="-260" y="60" width="150" height="220"
+       fill="url(#flSweep)" transform="skewX(-14)" opacity="0"/></g>
   `;
 
   const wheelsG = svg.querySelector('#fb-wheels');
@@ -199,10 +210,6 @@ export default function initFleet() {
 
   const paintStatic = (i) => {
     trimG.innerHTML = trim(i);
-    wheelsG.innerHTML = alloys(i);
-    const w = svg.querySelector('#fb-word');
-    w.setAttribute('x', String(V[i].axR + V[i].arch + 26));
-    w.setAttribute('y', String(V[i].skirt - 14));
   };
 
   function show(i) {
@@ -217,18 +224,23 @@ export default function initFleet() {
        coach stripped of its trim because a half-finished fade was
        replaced before its onComplete could repaint. */
     swap?.kill();
+    gsap.killTweensOf('#fb-trim, #fb-wheels, #fb-word');
     items.forEach((it, n) => it.classList.toggle('is-on', n === i));
 
     if (reduced) {
-      svg.querySelector('#fb-shell').setAttribute('d', shell(V[i]));
-      svg.querySelector('#fb-sheen').setAttribute('d', shell(V[i]));
-      svg.querySelector('#fb-band').setAttribute('d', band(V[i]));
-      svg.querySelector('#fb-glaze').setAttribute('d', glaze(V[i]));
       paintStatic(i);
       gsap.set(items, { opacity: (t) => (items.indexOf(t) === i ? 1 : 0) });
       items[i].querySelectorAll('[data-num]').forEach((el) => { el.textContent = el.dataset.num; });
       return;
     }
+
+    /* The trim is repainted synchronously and never animated to zero.
+       Fading it out first meant that interrupting the swap mid-fade left
+       the coach as a bare box with no wheels — the morph alone carries
+       the motion, so nothing needs to disappear for it to read. */
+    paintStatic(i);
+    gsap.set('#fb-trim', { opacity: 1 });
+    gsap.set('#fb-word', { opacity: 0.85 });
 
     swap = gsap.timeline({ defaults: { overwrite: 'auto' } });
     items.forEach((it, n) => swap.to(it, {
@@ -236,18 +248,17 @@ export default function initFleet() {
       duration: 0.45, ease: 'travel'
     }, 0));
     swap
-      .to('#fb-shell, #fb-sheen', { morphSVG: shell(V[i]), duration: 0.9, ease: 'arrive' }, 0)
-      .to('#fb-band', { morphSVG: band(V[i]), duration: 0.9, ease: 'arrive' }, 0)
-      .to('#fb-glaze', { morphSVG: glaze(V[i]), duration: 0.9, ease: 'arrive' }, 0)
-      .to('#fb-trim, #fb-wheels, #fb-word', { opacity: 0, duration: 0.2 }, 0)
-      /* repainting happens on the timeline, so it survives being retimed */
-      .add(() => paintStatic(i))
-      .to('#fb-trim, #fb-wheels', { opacity: 1, duration: 0.42, ease: 'travel' }, '+=0.1')
-      .to('#fb-word', { opacity: 0.85, duration: 0.42, ease: 'travel' }, '<')
+      .fromTo('#fb-trim', { opacity: 0.1, y: -5 },
+        { opacity: 1, y: 0, duration: 0.5, ease: 'brake' }, 0)
+      .fromTo('#fb-word', { opacity: 0.1 }, { opacity: 0.85, duration: 0.5, ease: 'travel' }, 0)
+      /* the light travels the length of the coach as the fit-out changes */
+      .fromTo('#fb-sweep', { x: 0, opacity: 0 },
+        { x: 940, opacity: 1, duration: 0.85, ease: 'power2.inOut' }, 0)
+      .to('#fb-sweep', { opacity: 0, duration: 0.3 }, 0.6)
       .add(() => items[i].querySelectorAll('[data-num]').forEach((el, k) =>
-        countTo(el, +el.dataset.num, { duration: 1.3 + k * 0.14 })), 0.2);
+        countTo(el, +el.dataset.num, { duration: 1.2 + k * 0.12 })), 0.15);
 
-    if (prev !== -1) swap.fromTo(svg, { x: 22 }, { x: 0, duration: 0.9, ease: 'arrive' }, 0);
+    if (prev !== -1) swap.fromTo(svg, { x: 14 }, { x: 0, duration: 0.9, ease: 'arrive' }, 0);
   }
 
   tabs.forEach((t) => t.addEventListener('click', () => show(+t.dataset.ftab)));

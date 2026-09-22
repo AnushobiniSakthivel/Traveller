@@ -18,37 +18,27 @@ await page.click('.qs__f[data-qs="from"] .qs__menu button[data-i="2"]');
 await page.waitForTimeout(500);
 await page.click('.qs__go');
 await page.waitForTimeout(2000);
-await page.screenshot({ path: `${OUT}/K1-step1.png` });
 
-// 1 — pick a nearby date, then a slot
-const nd = await page.$('#bk-nearby button:not([disabled])');
-if (nd) { await nd.click(); await page.waitForTimeout(700); }
-await page.click('#bk-slots .slot:not([disabled])');
+// 1 — date, departure, party, cabin
+await page.click('#bk-cal .cal__btn');
+await page.waitForTimeout(800);
+await page.screenshot({ path: `${OUT}/K1-calendar.png` });
+await page.click('.cal__nav[data-cal="1"]');
 await page.waitForTimeout(600);
-await page.click('#bk-cabin button[data-cabin="0"]');
+const days = await page.$$('.cal__d:not([disabled])');
+await days[4].click();
 await page.waitForTimeout(700);
-await page.screenshot({ path: `${OUT}/K2-route.png` });
+await page.click('#bk-slots .slot:not([disabled])');
+await page.waitForTimeout(500);
+await page.click('.stepper button[data-d="1"]');
+await page.click('#bk-cabin button[data-cabin="2"]');
+await page.waitForTimeout(1100);
+await page.screenshot({ path: `${OUT}/K2-panel.png` });
 
-// 2 — continue to the deck and pick places
-await page.click('#bk-go');
-await page.waitForTimeout(1200);
-const free = await page.$$('#bk-grid .seat:not([disabled])');
-await free[3].click(); await page.waitForTimeout(320);
-await free[9].click(); await page.waitForTimeout(700);
-await page.screenshot({ path: `${OUT}/K3-seats.png` });
-
-// 3 — review + extras
-await page.click('#bk-go');
-await page.waitForTimeout(1200);
-await page.click('.xtra:nth-of-type(1)');
-await page.click('.xtra:nth-of-type(3)');
-await page.waitForTimeout(900);
-await page.screenshot({ path: `${OUT}/K4-review.png` });
-
-// 4 — hold
+// 2 — hold
 await page.click('#bk-go');
 await page.waitForTimeout(2600);
-await page.screenshot({ path: `${OUT}/K5-ticket.png` });
+await page.screenshot({ path: `${OUT}/K3-ticket.png` });
 
 console.log(JSON.stringify(await page.evaluate(() => ({
   km: document.getElementById('plan-km').textContent,

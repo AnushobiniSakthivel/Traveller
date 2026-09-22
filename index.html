@@ -7,13 +7,13 @@
 <meta name="description" content="Traveller runs slow, beautiful overland journeys by coach — coast, desert, highland pass and night city, on one continuous line." />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,75..125,100..900;1,75..125,100..900&family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23150B1A'/%3E%3Cpath d='M6 20h20M9 20a2.4 2.4 0 104.8 0 2.4 2.4 0 10-4.8 0M18 20a2.4 2.4 0 104.8 0 2.4 2.4 0 10-4.8 0' stroke='%2338BFA2' stroke-width='2' fill='none'/%3E%3Cpath d='M7 19V12h18v7' stroke='%23EFAE43' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230A0908'/%3E%3Cpath d='M6 20h20M9 20a2.4 2.4 0 104.8 0 2.4 2.4 0 10-4.8 0M18 20a2.4 2.4 0 104.8 0 2.4 2.4 0 10-4.8 0' stroke='%239CB7A4' stroke-width='2' fill='none'/%3E%3Cpath d='M7 19V12h18v7' stroke='%23C98A5E' stroke-width='2' fill='none'/%3E%3C/svg%3E">
 <style>
   /* Critical, inline: the stylesheet arrives via JS in dev, so without this
      the inline SVGs briefly render at full page width. */
-  html{background:#100713}
-  body{margin:0;background:#100713;color:#F4EEE3;font-family:"Archivo","Helvetica Neue",Arial,sans-serif}
+  html{background:#0A0908}
+  body{margin:0;background:#0A0908;color:#F5F1EA;font-family:"Instrument Sans","Helvetica Neue",Arial,sans-serif}
   body.is-loading{overflow:hidden;height:100vh}
   #sprite{position:absolute!important;width:0!important;height:0!important;overflow:hidden!important}
   svg{display:block;max-width:100%}
@@ -21,7 +21,7 @@
      held back until the real stylesheet has landed */
   body.is-loading .progress,body.is-loading .rail,
   body.is-loading .head,body.is-loading .cursor{opacity:0}
-  .loader{position:fixed;inset:0;z-index:9800;background:#100713}
+  .loader{position:fixed;inset:0;z-index:9800;background:#0A0908}
 </style>
 </head>
 <body class="is-loading">
@@ -34,17 +34,9 @@
 
 <!-- ═══════════ CURSOR ═══════════ -->
 <div class="cursor" aria-hidden="true">
-  <div class="cursor__ring">
-    <svg viewBox="0 0 120 120" preserveAspectRatio="none">
-      <rect class="cursor__box" x="1" y="1" width="118" height="118" rx="59"/>
-      <rect class="cursor__arc" x="1" y="1" width="118" height="118" rx="59"/>
-    </svg>
-  </div>
+  <div class="cursor__ring"></div>
   <div class="cursor__dot"></div>
   <div class="cursor__label"><span></span></div>
-  <div class="cursor__ico">
-    <svg class="cursor__ico-svg" viewBox="0 0 24 24"><path class="cursor__ico-p" d=""/></svg>
-  </div>
 </div>
 
 <!-- ═══════════ PRELOADER ═══════════ -->
@@ -109,45 +101,34 @@
     <article class="chapter" data-ch="0">
       <span class="chapter__no">Chapter 01</span>
       <h2><span data-split>Kalvari</span><em data-split>Coast</em></h2>
-      <p>The line begins where the tarmac still smells of salt. Six in the morning, windows down, the Atlantic doing its slow grey work on your left shoulder for two hundred kilometres.</p>
-      <ul class="chapter__meta"><li><i>km</i><b>000 – 240</b></li><li><i>light</i><b>dawn</b></li><li><i>surface</i><b>coast road</b></li></ul>
+      <p>Six in the morning, windows down, the Atlantic on your left for two hundred kilometres.</p>
+      <p class="chapter__meta">km 000–240 · dawn</p>
     </article>
     <article class="chapter" data-ch="1">
       <span class="chapter__no">Chapter 02</span>
       <h2><span data-split>Amber</span><em data-split>Basin</em></h2>
-      <p>Then the land gives up its water. Dunes stack into long ochre waves, heat lifts the horizon off the ground, and for four hours there is nothing to do but watch it happen.</p>
-      <ul class="chapter__meta"><li><i>km</i><b>240 – 610</b></li><li><i>light</i><b>high noon</b></li><li><i>surface</i><b>basin flat</b></li></ul>
+      <p>The land gives up its water. Four hours of dune and heat-lifted horizon.</p>
+      <p class="chapter__meta">km 240–610 · high noon</p>
     </article>
     <article class="chapter" data-ch="2">
       <span class="chapter__no">Chapter 03</span>
       <h2><span data-split>Serrat</span><em data-split>Pass</em></h2>
-      <p>The climb. Eleven switchbacks, pine, a bridge over nothing at all, and the exact minute the sun drops behind the ridge and everyone on board stops talking at once.</p>
-      <ul class="chapter__meta"><li><i>km</i><b>610 – 980</b></li><li><i>light</i><b>dusk</b></li><li><i>surface</i><b>mountain pass</b></li></ul>
+      <p>Eleven switchbacks, and the minute the sun drops behind the ridge.</p>
+      <p class="chapter__meta">km 610–980 · dusk</p>
     </article>
     <article class="chapter" data-ch="3">
       <span class="chapter__no">Chapter 04</span>
       <h2><span data-split>Noctis</span><em data-split>City</em></h2>
-      <p>Arrival is never the point, but this one is worth staying awake for: the valley opens, and a whole city is lying down there with all of its lights still on.</p>
-      <ul class="chapter__meta"><li><i>km</i><b>980 – 1240</b></li><li><i>light</i><b>night</b></li><li><i>surface</i><b>valley descent</b></li></ul>
+      <p>The valley opens, and a whole city is lying there with its lights still on.</p>
+      <p class="chapter__meta">km 980–1240 · night</p>
     </article>
   </div>
 
-  <!-- the trip computer, on screen for the whole drive -->
+  <!-- the trip computer: two numbers and a hairline, nothing more -->
   <div class="hud" id="hud">
-    <div class="hud__l">
-      <span class="hud__k">distance</span>
-      <span class="hud__v"><i id="hud-km">0000</i><em>km</em></span>
-    </div>
-    <div class="hud__c">
-      <div class="hud__prog"><i id="hud-prog"></i></div>
-      <div class="hud__stops">
-        <span data-stop="0">Kalvari</span><span data-stop="1">Amber</span><span data-stop="2">Serrat</span><span data-stop="3">Noctis</span>
-      </div>
-    </div>
-    <div class="hud__r">
-      <span class="hud__k">on-board time</span>
-      <span class="hud__v"><i id="hud-clock">06:10</i></span>
-    </div>
+    <span class="hud__v"><i id="hud-km">0000</i><em>km</em></span>
+    <div class="hud__prog"><i id="hud-prog"></i></div>
+    <span class="hud__v hud__v--r"><i id="hud-clock">06:10</i></span>
   </div>
 </div>
 
@@ -183,21 +164,13 @@
     </ul>
     <div class="menu__side">
       <div class="menu__block">
-        <h6>Departures</h6>
+        <h6>Next departure</h6>
         <p>Kalvari Coast — 06:10</p>
-        <p>Amber Basin — 11:45</p>
-        <p>Serrat Pass — 17:20</p>
       </div>
       <div class="menu__block">
-        <h6>Contact</h6>
+        <h6>Talk to us</h6>
         <a href="mailto:route@traveller.line" data-cursor="link">route@traveller.line</a>
         <a href="tel:+10000000" data-cursor="link">+1 000 000 0000</a>
-      </div>
-      <div class="menu__block menu__clock">
-        <h6>Local time on the line</h6>
-        <p><span>Kalvari</span><b data-clock="-4">--:--:--</b></p>
-        <p><span>Amber Basin</span><b data-clock="0">--:--:--</b></p>
-        <p><span>Serrat</span><b data-clock="+3">--:--:--</b></p>
       </div>
     </div>
   </div>
@@ -229,7 +202,7 @@
       <span class="line line--em"><em data-split>the world.</em></span>
     </h1>
     <div class="hero__foot">
-      <p class="hero__lede" data-reveal="fade">One coach. One continuous line. Four thousand kilometres of coast, desert, highland pass and night city — travelled slowly, at the speed things are actually worth seeing.</p>
+      <p class="hero__lede" data-reveal="fade">One coach, one continuous line. Coast to night city, travelled slowly.</p>
       <a class="hero__watch" href="#journey" data-cursor="link" data-cursor-label="watch">
         <span>Watch the journey</span>
         <svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
@@ -281,218 +254,133 @@
   <div class="book__grid">
 
     <div class="book__intro">
-      <p class="eyebrow"><i></i>Book the line</p>
+      <p class="eyebrow"><i></i>Book a seat</p>
       <h2 class="h2"><span class="line"><span data-split>PICK TWO</span></span><span class="line"><span data-split>POINTS.</span></span><span class="line"><em data-split>we'll drive it.</em></span></h2>
-      <p class="book__note">Every field below is live. Change a stop, a date, a berth — the line redraws, the clock moves, and the fare recalculates while you watch.</p>
-      <ul class="book__assure">
-        <li><i>01</i><b>Hold, don't pay</b><span>Seats hold for 48 hours. No card until the timetable is agreed.</span></li>
-        <li><i>02</i><b>One coach, end to end</b><span>No transfers, no connections, no terminal at 5am.</span></li>
-        <li><i>03</i><b>Move it once, free</b><span>Change your departure date once at no cost, up to 14 days out.</span></li>
-      </ul>
+      <p class="book__note">Change anything. The line redraws, the clock moves and the fare recounts while you watch.</p>
     </div>
 
     <div class="book__panel">
-    <form class="book__form" id="book-form" novalidate>
-      <div class="book__bar">
-        <span class="book__bar-k">Booking</span>
-        <span class="book__bar-ref">TVL·<i id="bk-ref">------</i></span>
-      </div>
+      <form class="book__form" id="book-form" novalidate>
 
-      <ol class="steps" id="bk-steps">
-        <b class="steps__ink" aria-hidden="true"></b>
-        <li class="is-on"><button type="button" data-goto="0"><i>1</i><span>Route</span></button></li>
-        <li><button type="button" data-goto="1"><i>2</i><span>Seats</span></button></li>
-        <li><button type="button" data-goto="2"><i>3</i><span>Review</span></button></li>
-      </ol>
-
-      <div class="panes" id="bk-panes">
-
-        <!-- ── 1 · route, date, who ── -->
-        <section class="pane is-on" data-pane="0" aria-label="Route and date">
-          <div class="fld fld--route">
-            <div class="sel" data-sel="from">
-              <span class="fld__k">From</span>
-              <button type="button" class="sel__btn" aria-haspopup="listbox" aria-expanded="false" data-cursor="select" data-cursor-label="choose">
-                <span class="sel__txt"><b class="sel__val">Kalvari Coast</b><em class="sel__sub">km 000 · Depot 4</em></span>
-                <svg class="sel__chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
-              </button>
-              <div class="sel__menu" role="listbox" tabindex="-1"></div>
-            </div>
-
-            <button type="button" class="swap" id="bk-swap" aria-label="Reverse the direction of travel" data-cursor="swap" data-cursor-label="reverse">
-              <svg viewBox="0 0 24 24"><path d="M7 4v13M7 17l-3-3M7 17l3-3M17 20V7M17 7l-3 3M17 7l3 3"/></svg>
+        <div class="fld fld--route">
+          <div class="sel" data-sel="from">
+            <span class="fld__k">From</span>
+            <button type="button" class="sel__btn" aria-haspopup="listbox" aria-expanded="false" data-cursor="link">
+              <span class="sel__txt"><b class="sel__val">Kalvari Coast</b><em class="sel__sub">km 000</em></span>
+              <svg class="sel__chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
             </button>
-
-            <div class="sel" data-sel="to">
-              <span class="fld__k">To</span>
-              <button type="button" class="sel__btn" aria-haspopup="listbox" aria-expanded="false" data-cursor="select" data-cursor-label="choose">
-                <span class="sel__txt"><b class="sel__val">Noctis City</b><em class="sel__sub">km 1240 · Terminus</em></span>
-                <svg class="sel__chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
-              </button>
-              <div class="sel__menu" role="listbox" tabindex="-1"></div>
-            </div>
+            <div class="sel__menu" role="listbox" tabindex="-1"></div>
           </div>
 
-          <div class="fld fld--split">
-            <div class="cal" id="bk-cal">
-              <span class="fld__k">Departure date</span>
-              <button type="button" class="cal__btn" aria-haspopup="dialog" aria-expanded="false" data-cursor="date" data-cursor-label="pick">
-                <span class="sel__txt"><b class="cal__val">—</b><em class="cal__sub">—</em></span>
-                <svg class="cal__ico" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3.5v4M16 3.5v4"/></svg>
-              </button>
-              <div class="cal__pop" role="dialog" aria-label="Choose a departure date">
-                <div class="cal__head">
-                  <button type="button" class="cal__nav" data-cal="-1" aria-label="Previous month" data-cursor="link"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
-                  <b class="cal__month">—</b>
-                  <button type="button" class="cal__nav" data-cal="1" aria-label="Next month" data-cursor="link"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
-                </div>
-                <div class="cal__dows"><i>M</i><i>T</i><i>W</i><i>T</i><i>F</i><i>S</i><i>S</i></div>
-                <div class="cal__grid"></div>
-                <p class="cal__foot">Departures run daily from March to October, and Tue / Fri / Sun the rest of the year.</p>
+          <button type="button" class="swap" id="bk-swap" aria-label="Reverse direction" data-cursor="link">
+            <svg viewBox="0 0 24 24"><path d="M7 4v13M7 17l-3-3M7 17l3-3M17 20V7M17 7l-3 3M17 7l3 3"/></svg>
+          </button>
+
+          <div class="sel" data-sel="to">
+            <span class="fld__k">To</span>
+            <button type="button" class="sel__btn" aria-haspopup="listbox" aria-expanded="false" data-cursor="link">
+              <span class="sel__txt"><b class="sel__val">Noctis City</b><em class="sel__sub">km 1240</em></span>
+              <svg class="sel__chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="sel__menu" role="listbox" tabindex="-1"></div>
+          </div>
+        </div>
+
+        <div class="fld fld--split">
+          <div class="cal" id="bk-cal">
+            <span class="fld__k">Date</span>
+            <button type="button" class="cal__btn" aria-haspopup="dialog" aria-expanded="false" data-cursor="link">
+              <span class="sel__txt"><b class="cal__val">—</b><em class="cal__sub">—</em></span>
+              <svg class="cal__ico" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3.5v4M16 3.5v4"/></svg>
+            </button>
+            <div class="cal__pop" role="dialog" aria-label="Choose a date">
+              <div class="cal__head">
+                <button type="button" class="cal__nav" data-cal="-1" aria-label="Previous month" data-cursor="link"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+                <b class="cal__month">—</b>
+                <button type="button" class="cal__nav" data-cal="1" aria-label="Next month" data-cursor="link"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
               </div>
-              <div class="nearby" id="bk-nearby" aria-label="Nearby departure dates"></div>
-            </div>
-
-            <div class="slots">
-              <span class="fld__k">Departure</span>
-              <div class="slots__row" id="bk-slots"></div>
+              <div class="cal__dows"><i>M</i><i>T</i><i>W</i><i>T</i><i>F</i><i>S</i><i>S</i></div>
+              <div class="cal__grid"></div>
             </div>
           </div>
 
-          <div class="fld fld--split">
-            <div class="who">
-              <span class="fld__k">Travellers</span>
-              <div class="who__row">
-                <div class="stepper" data-step="adults" data-min="1" data-max="9">
-                  <button type="button" data-d="-1" aria-label="One fewer adult" data-cursor="minus"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
-                  <span class="stepper__v"><b>2</b><em>adults</em></span>
-                  <button type="button" data-d="1" aria-label="One more adult" data-cursor="plus"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
-                </div>
-                <div class="stepper" data-step="children" data-min="0" data-max="6">
-                  <button type="button" data-d="-1" aria-label="One fewer child" data-cursor="minus"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
-                  <span class="stepper__v"><b>0</b><em>under 12</em></span>
-                  <button type="button" data-d="1" aria-label="One more child" data-cursor="plus"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
-                </div>
-              </div>
-            </div>
-
-            <div class="seg">
-              <span class="fld__k">On board</span>
-              <div class="seg__row" id="bk-cabin" role="radiogroup" aria-label="Cabin">
-                <i class="seg__ink" aria-hidden="true"></i>
-                <button type="button" role="radio" aria-checked="false" data-cabin="0" data-cursor="link">Seat</button>
-                <button type="button" role="radio" aria-checked="true"  data-cabin="1" class="is-on" data-cursor="link">Berth</button>
-                <button type="button" role="radio" aria-checked="false" data-cabin="2" data-cursor="link">Cabin</button>
-              </div>
-              <p class="seg__note" id="bk-cabin-note">A lie-flat berth with a reading lamp and its own window.</p>
+          <div class="who">
+            <span class="fld__k">Travelling</span>
+            <div class="stepper" data-step="people" data-min="1" data-max="8">
+              <button type="button" data-d="-1" aria-label="One fewer" data-cursor="link"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+              <span class="stepper__v"><b>2</b><em>people</em></span>
+              <button type="button" data-d="1" aria-label="One more" data-cursor="link"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
             </div>
           </div>
+        </div>
 
-          <div class="book__map">
-            <svg viewBox="0 0 640 200" id="plan-svg" aria-hidden="true">
-              <defs>
-                <linearGradient id="liveGrad" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stop-color="var(--patina)"/><stop offset="100%" stop-color="var(--ochre)"/>
-                </linearGradient>
-              </defs>
-              <path id="plan-base" fill="none" d="M34 158 C 120 158 138 84 214 84 S 330 152 396 118 S 500 52 606 44"/>
-              <path id="plan-live" fill="none" d="M34 158 C 120 158 138 84 214 84 S 330 152 396 118 S 500 52 606 44"/>
-              <g id="plan-nodes"></g>
-              <g id="plan-bus"></g>
-            </svg>
-            <div class="book__maplab"><i>the line, as you have it</i><b id="plan-legs">8 stops</b></div>
-          </div>
-        </section>
+        <div class="fld">
+          <span class="fld__k">Departure</span>
+          <div class="slots__row" id="bk-slots"></div>
+        </div>
 
-        <!-- ── 2 · the deck ── -->
-        <section class="pane" data-pane="1" aria-label="Choose your places">
-          <div class="deckhead">
-            <span class="fld__k">Choose <b id="seat-need">2</b> places</span>
-            <span class="legend">
-              <em><i class="k-free"></i>free</em><em><i class="k-taken"></i>taken</em><em><i class="k-pick"></i>yours</em>
-            </span>
-          </div>
-          <div class="deck" id="bk-deck">
-            <span class="deck__nose">front · driver</span>
-            <div class="deck__grid" id="bk-grid" role="group" aria-label="Seat map"></div>
-            <span class="deck__tail">rear lounge</span>
-          </div>
-          <p class="deck__hint" id="seat-hint">Window places are on the outside of each row.</p>
-        </section>
+        <div class="seg__row" id="bk-cabin" role="radiogroup" aria-label="Cabin">
+          <i class="seg__ink" aria-hidden="true"></i>
+          <button type="button" role="radio" aria-checked="false" data-cabin="0" data-cursor="link">Seat</button>
+          <button type="button" role="radio" aria-checked="true"  data-cabin="1" class="is-on" data-cursor="link">Berth</button>
+          <button type="button" role="radio" aria-checked="false" data-cabin="2" data-cursor="link">Cabin</button>
+        </div>
 
-        <!-- ── 3 · review ── -->
-        <section class="pane" data-pane="2" aria-label="Review">
-          <dl class="review" id="bk-review"></dl>
-          <div class="extras">
-            <span class="fld__k">Add to the fare</span>
-            <label class="xtra" data-cursor="link"><input type="checkbox" data-extra="bags">
-              <span class="xtra__box"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></span>
-              <span class="xtra__t"><b>Hold luggage</b><em>One extra case per traveller</em></span><span class="xtra__p">+€18</span></label>
-            <label class="xtra" data-cursor="link"><input type="checkbox" data-extra="meals">
-              <span class="xtra__box"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></span>
-              <span class="xtra__t"><b>Galley meals</b><em>Three cooked meals a day on board</em></span><span class="xtra__p">+€34</span></label>
-            <label class="xtra" data-cursor="link"><input type="checkbox" data-extra="flex">
-              <span class="xtra__box"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></span>
-              <span class="xtra__t"><b>Flexible fare</b><em>Move or cancel free, up to departure</em></span><span class="xtra__p">+12%</span></label>
-          </div>
-        </section>
-      </div>
+        <div class="book__map">
+          <svg viewBox="0 0 640 180" id="plan-svg" aria-hidden="true">
+            <path id="plan-base" fill="none" d="M34 142 C 120 142 138 74 214 74 S 330 136 396 104 S 500 46 606 38"/>
+            <path id="plan-live" fill="none" d="M34 142 C 120 142 138 74 214 74 S 330 136 396 104 S 500 46 606 38"/>
+            <g id="plan-nodes"></g>
+            <g id="plan-bus"></g>
+          </svg>
+        </div>
 
-      <div class="book__out">
-        <div><i>Distance</i><b id="plan-km">1240 km</b></div>
-        <div><i>On board</i><b id="plan-time">4 nights</b></div>
-        <div><i>Arrives</i><b id="plan-arr">—</b></div>
-        <div class="is-total"><i>Total</i><b id="plan-price">€0</b><em id="plan-per">—</em></div>
-      </div>
+        <div class="book__out">
+          <div><i>Distance</i><b id="plan-km">1240 km</b></div>
+          <div><i>On board</i><b id="plan-time">4 nights</b></div>
+          <div><i>Arrives</i><b id="plan-arr">—</b></div>
+          <div class="is-total"><i>Total</i><b id="plan-price">€0</b><em id="plan-per">—</em></div>
+        </div>
 
-      <div class="book__nav">
-        <button class="btn btn--ghost" type="button" id="bk-back" data-cursor="link" data-magnetic>
-          <span class="btn__label"><em>Back</em><em>Back</em></span>
-        </button>
-        <button class="btn btn--big" type="submit" id="bk-go" data-cursor="go" data-cursor-label="continue" data-magnetic>
+        <button class="btn btn--big btn--full" type="submit" id="bk-go" data-cursor="link" data-magnetic>
           <span class="btn__fill"></span>
-          <span class="btn__label"><em>Choose places</em><em>Choose places</em></span>
+          <span class="btn__label"><em>Hold these seats</em><em>Hold these seats</em></span>
           <span class="btn__arrow"><svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
         </button>
-      </div>
-      <p class="book__fine">No card needed. We send the full timetable — berths, stops, weather windows — within a day.</p>
-    </form>
+        <p class="book__fine">Held 48 hours · no card needed</p>
+      </form>
 
-    <!-- ── the boarding pass ── -->
-    <div class="ticket" id="bk-ticket" hidden>
-      <div class="ticket__top">
-        <span class="ticket__ok"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>Seats held</span>
-        <span class="ticket__cnt">Nothing paid · 48 hours to decide</span>
-      </div>
-      <div class="ticket__card">
-        <div class="ticket__main">
-          <span class="ticket__brand"><svg viewBox="0 0 40 24"><use href="#bus-glyph"/></svg>TRAVELLER</span>
-          <div class="ticket__od">
-            <div><i>From</i><b id="tk-from">—</b></div>
-            <span class="ticket__dash"><svg viewBox="0 0 80 12"><path d="M2 6h60" stroke-dasharray="3 5"/><path d="M62 2l6 4-6 4"/></svg></span>
-            <div><i>To</i><b id="tk-to">—</b></div>
+      <div class="ticket" id="bk-ticket" hidden>
+        <div class="ticket__top">
+          <span class="ticket__ok"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>Held</span>
+          <span class="ticket__cnt">48 hours to decide</span>
+        </div>
+        <div class="ticket__card">
+          <div class="ticket__main">
+            <div class="ticket__od">
+              <div><i>From</i><b id="tk-from">—</b></div>
+              <span class="ticket__dash"><svg viewBox="0 0 80 12"><path d="M2 6h60" stroke-dasharray="3 5"/><path d="M62 2l6 4-6 4"/></svg></span>
+              <div><i>To</i><b id="tk-to">—</b></div>
+            </div>
+            <dl class="ticket__meta">
+              <div><dt>Departs</dt><dd id="tk-dep">—</dd></div>
+              <div><dt>Arrives</dt><dd id="tk-arr">—</dd></div>
+              <div><dt>Travelling</dt><dd id="tk-pax">—</dd></div>
+              <div><dt>On board</dt><dd id="tk-cabin">—</dd></div>
+            </dl>
           </div>
-          <dl class="ticket__meta">
-            <div><dt>Departs</dt><dd id="tk-dep">—</dd></div>
-            <div><dt>Arrives</dt><dd id="tk-arr">—</dd></div>
-            <div><dt>On board</dt><dd id="tk-pax">—</dd></div>
-            <div><dt>Cabin</dt><dd id="tk-cabin">—</dd></div>
-          </dl>
+          <div class="ticket__stub">
+            <span class="ticket__ref"><i>Ref</i><b id="tk-ref">—</b></span>
+            <div class="ticket__bars" id="tk-bars"></div>
+            <span class="ticket__total"><i>Total</i><b id="tk-total">—</b></span>
+          </div>
         </div>
-        <div class="ticket__stub">
-          <span class="ticket__ref"><i>Reference</i><b id="tk-ref">—</b></span>
-          <div class="ticket__bars" id="tk-bars"></div>
-          <span class="ticket__total"><i>Held</i><b id="tk-total">—</b></span>
-        </div>
+        <button type="button" class="ticket__again" id="bk-again" data-cursor="link">Change something</button>
       </div>
-      <p class="ticket__msg">Held for 48 hours. We've sent the timetable to the depot — no payment taken.</p>
-      <button type="button" class="ticket__again" id="bk-again" data-cursor="link">Change something</button>
-    </div>
     </div>
 
   </div>
 </section>
-
 
 <!-- ═══════════ DESTINATIONS (horizontal) ═══════════ -->
 <section class="dest" id="destinations" data-road="0.520,0.575" data-veil="0.93">
@@ -503,63 +391,69 @@
   </div>
   <div class="dest__track" id="dest-track">
     <div class="dest__rail" id="dest-rail">
-      <article class="card" data-card="0" data-cursor="drag" data-cursor-label="explore">
-        <div class="card__art card__art--coast"></div>
+      <article class="card" data-card="0" data-cursor="drag" data-cursor-label="drag">
+        <div class="card__art"></div>
+        <span class="card__no">01</span>
+        <span class="card__go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M12 5l7 7-7 7"/></svg></span>
         <div class="card__body">
-          <span class="card__no">01</span>
           <h3>Kalvari Coast Line</h3>
-          <p>Salt air, cliff switchbacks and eleven fishing towns that still close for lunch.</p>
-          <ul><li>3 nights</li><li>640 km</li><li>Mar–Oct</li></ul>
+          <p>Salt air and cliff switchbacks.</p>
+          <div class="card__foot"><span>3 nights · 640 km</span><b>from € 640</b></div>
         </div>
       </article>
-      <article class="card" data-card="1" data-cursor="drag" data-cursor-label="explore">
-        <div class="card__art card__art--desert"></div>
+      <article class="card" data-card="1" data-cursor="drag" data-cursor-label="drag">
+        <div class="card__art"></div>
+        <span class="card__no">02</span>
+        <span class="card__go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M12 5l7 7-7 7"/></svg></span>
         <div class="card__body">
-          <span class="card__no">02</span>
           <h3>Amber Basin Crossing</h3>
-          <p>The long flat one. Dunes, mirage, and a sky so wide it stops feeling like weather.</p>
-          <ul><li>4 nights</li><li>980 km</li><li>Sep–Apr</li></ul>
+          <p>The long flat one. Dune to horizon.</p>
+          <div class="card__foot"><span>4 nights · 980 km</span><b>from € 890</b></div>
         </div>
       </article>
-      <article class="card" data-card="2" data-cursor="drag" data-cursor-label="explore">
-        <div class="card__art card__art--pass"></div>
+      <article class="card" data-card="2" data-cursor="drag" data-cursor-label="drag">
+        <div class="card__art"></div>
+        <span class="card__no">03</span>
+        <span class="card__go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M12 5l7 7-7 7"/></svg></span>
         <div class="card__body">
-          <span class="card__no">03</span>
           <h3>Serrat High Pass</h3>
-          <p>Eleven switchbacks, two tunnels, one bridge you will photograph badly and love anyway.</p>
-          <ul><li>2 nights</li><li>410 km</li><li>Jun–Sep</li></ul>
+          <p>Eleven switchbacks and one bridge.</p>
+          <div class="card__foot"><span>2 nights · 410 km</span><b>from € 520</b></div>
         </div>
       </article>
-      <article class="card" data-card="3" data-cursor="drag" data-cursor-label="explore">
-        <div class="card__art card__art--night"></div>
+      <article class="card" data-card="3" data-cursor="drag" data-cursor-label="drag">
+        <div class="card__art"></div>
+        <span class="card__no">04</span>
+        <span class="card__go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M12 5l7 7-7 7"/></svg></span>
         <div class="card__body">
-          <span class="card__no">04</span>
           <h3>Noctis Night Run</h3>
-          <p>Depart at dusk, arrive with the bakeries. Sleeper berths, no stops, one long window.</p>
-          <ul><li>1 night</li><li>520 km</li><li>All year</li></ul>
+          <p>Depart at dusk, arrive with the bakeries.</p>
+          <div class="card__foot"><span>1 night · 520 km</span><b>from € 410</b></div>
         </div>
       </article>
-      <article class="card" data-card="4" data-cursor="drag" data-cursor-label="explore">
-        <div class="card__art card__art--lake"></div>
+      <article class="card" data-card="4" data-cursor="drag" data-cursor-label="drag">
+        <div class="card__art"></div>
+        <span class="card__no">05</span>
+        <span class="card__go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M12 5l7 7-7 7"/></svg></span>
         <div class="card__body">
-          <span class="card__no">05</span>
           <h3>Vell Lakes Loop</h3>
-          <p>A slow circle around four cold lakes, ending where it started, which is the whole idea.</p>
-          <ul><li>5 nights</li><li>760 km</li><li>May–Oct</li></ul>
+          <p>A slow circle around four cold lakes.</p>
+          <div class="card__foot"><span>5 nights · 760 km</span><b>from € 780</b></div>
         </div>
       </article>
-      <article class="card" data-card="5" data-cursor="drag" data-cursor-label="explore">
-        <div class="card__art card__art--full"></div>
+      <article class="card" data-card="5" data-cursor="drag" data-cursor-label="drag">
+        <div class="card__art"></div>
+        <span class="card__no">06</span>
+        <span class="card__go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M12 5l7 7-7 7"/></svg></span>
         <div class="card__body">
-          <span class="card__no">06</span>
           <h3>The Full Overland</h3>
-          <p>Every chapter, end to end. Coast to city, 1 240 km, eighteen days, one coach.</p>
-          <ul><li>18 nights</li><li>1 240 km</li><li>2 departures</li></ul>
+          <p>Every chapter, end to end.</p>
+          <div class="card__foot"><span>18 nights · 1 240 km</span><b>from € 2 180</b></div>
         </div>
       </article>
       <div class="dest__end">
-        <p>That's the whole season.</p>
-        <a class="btn" href="#plan" data-cursor="go" data-cursor-label="book" data-magnetic><span class="btn__fill"></span><span class="btn__label"><em>Book yours</em><em>Book yours</em></span></a>
+        <p>That's the season.</p>
+        <a class="btn" href="#plan" data-cursor="go" data-cursor-label="book" data-magnetic><span class="btn__fill"></span><span class="btn__label"><em>Book a seat</em><em>Book a seat</em></span></a>
       </div>
     </div>
   </div>
@@ -579,7 +473,7 @@
       <div class="fleet__swap">
         <div class="fleet__item is-on" data-fl="0">
           <h3>The Longhaul</h3>
-          <p>Eighteen lie-flat berths, a galley, and a rear lounge with a window the size of a wall. Built for the crossings that don't stop.</p>
+          <p>Eighteen lie-flat berths and a rear lounge with a window the size of a wall.</p>
           <dl>
             <div><dt>Berths</dt><dd data-num="18">0</dd></div>
             <div><dt>Range km</dt><dd data-num="1450">0</dd></div>
@@ -588,7 +482,7 @@
         </div>
         <div class="fleet__item" data-fl="1">
           <h3>The Daylight</h3>
-          <p>Glass roof, twenty-four reclining seats, and a deliberately unhurried timetable. The coast and the pass, seen properly.</p>
+          <p>Glass roof, twenty-four seats, and a deliberately unhurried timetable.</p>
           <dl>
             <div><dt>Seats</dt><dd data-num="24">0</dd></div>
             <div><dt>Range km</dt><dd data-num="980">0</dd></div>
@@ -597,7 +491,7 @@
         </div>
         <div class="fleet__item" data-fl="2">
           <h3>The Basin Runner</h3>
-          <p>Raised suspension, doubled water, and shade louvres that turn with the sun. The only one we take across the Amber.</p>
+          <p>Raised suspension and shade louvres that turn with the sun.</p>
           <dl>
             <div><dt>Seats</dt><dd data-num="16">0</dd></div>
             <div><dt>Water L</dt><dd data-num="420">0</dd></div>
@@ -642,19 +536,19 @@
   </div>
   <div class="voices__deck" id="voices-deck">
     <figure class="voice" data-v="0" data-cursor="drag">
-      <blockquote>I have flown that distance in ninety minutes and remembered nothing about it. This took four days and I can still tell you what the light did at hour thirty.</blockquote>
+      <blockquote>I flew that distance once and remembered nothing. This took four days and I can still tell you what the light did at hour thirty.</blockquote>
       <figcaption><b>Ines Karraway</b><span>Amber Basin Crossing, 2025</span></figcaption>
     </figure>
     <figure class="voice" data-v="1" data-cursor="drag">
-      <blockquote>The driver stopped the coach for eleven minutes on the pass so we could watch the sun go. Nobody asked him to. That's the entire company, right there.</blockquote>
+      <blockquote>The driver stopped on the pass so we could watch the sun go. Nobody asked him to.</blockquote>
       <figcaption><b>Dov Menzies</b><span>Serrat High Pass, 2024</span></figcaption>
     </figure>
     <figure class="voice" data-v="2" data-cursor="drag">
-      <blockquote>Eighteen days on one coach with strangers sounds like a threat. By the coast it was the best week of the year and I'm booked again in March.</blockquote>
+      <blockquote>Eighteen days with strangers sounds like a threat. I'm booked again in March.</blockquote>
       <figcaption><b>Priya Sundaram</b><span>The Full Overland, 2025</span></figcaption>
     </figure>
     <figure class="voice" data-v="3" data-cursor="drag">
-      <blockquote>Arriving into Noctis at 3am with the whole valley lit is the single most cinematic thing I have paid money for, and it cost less than the flight.</blockquote>
+      <blockquote>Arriving into Noctis at 3am with the valley lit cost less than the flight.</blockquote>
       <figcaption><b>Emeka Ovbiagele</b><span>Noctis Night Run, 2026</span></figcaption>
     </figure>
   </div>
@@ -683,7 +577,7 @@
       <h6>Office</h6>
       <a href="mailto:route@traveller.line" data-cursor="link">route@traveller.line</a>
       <a href="tel:+10000000" data-cursor="link">+1 000 000 0000</a>
-      <span>Depot 4, Kalvari Coast Road</span>
+      
     </div>
     <div class="foot__col">
       <h6>Elsewhere</h6>
@@ -693,7 +587,7 @@
     </div>
     <div class="foot__col foot__col--now">
       <h6>Now on the line</h6>
-      <p><b id="foot-clock">--:--:--</b><span>coach 02 · Serrat Pass · km 812</span></p>
+      <p><b id="foot-clock">--:--:--</b><span>coach 02 · km 812</span></p>
     </div>
   </div>
   <div class="foot__word" id="foot-word">
@@ -711,7 +605,7 @@
   </div>
   <div class="foot__base">
     <span>© 2026 Traveller Overland Ltd.</span>
-    <span>Built to be travelled, not skipped.</span>
+    
     <button id="totop" data-cursor="link" data-magnetic><span>Back to the depot</span><svg viewBox="0 0 24 24"><path d="M12 20V5M6 11l6-6 6 6"/></svg></button>
   </div>
 </footer>
@@ -726,9 +620,9 @@
       <rect x="4.4" y="7.4" width="22.5" height="4.6" rx="1.2" fill="currentColor" opacity=".38"/>
       <path d="M29.6 7.4h.9c1.9 0 3.4 1 4.6 3l1 1.6h-6.5z" fill="currentColor" opacity=".38"/>
       <circle cx="10.6" cy="17.6" r="3.4" fill="currentColor"/>
-      <circle cx="10.6" cy="17.6" r="1.3" fill="#100713"/>
+      <circle cx="10.6" cy="17.6" r="1.3" fill="#0A0908"/>
       <circle cx="28.8" cy="17.6" r="3.4" fill="currentColor"/>
-      <circle cx="28.8" cy="17.6" r="1.3" fill="#100713"/>
+      <circle cx="28.8" cy="17.6" r="1.3" fill="#0A0908"/>
     </g>
   </defs>
 </svg>

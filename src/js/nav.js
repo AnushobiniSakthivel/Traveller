@@ -15,13 +15,17 @@ export default function initNav() {
   gsap.set(lines, { yPercent: 118 });
   gsap.set(bTxt[1], { yPercent: 110, opacity: 1 });
   gsap.set(nums, { opacity: 0 });
-  gsap.set(side, { opacity: 0, y: 24 });
+  gsap.set(side, { opacity: 0, y: 14 });
+
+  const panel = menu.querySelector('.menu__grid');
+  gsap.set(panel, { opacity: 0, y: 22, scale: 0.97 });
 
   const tl = gsap.timeline({ paused: true })
-    .to(bg, { clipPath: 'polygon(0 0,100% 0,100% 100%,0 100%)', duration: 0.85, ease: 'arrive' })
-    .to(lines, { yPercent: 0, duration: 0.85, ease: 'travel', stagger: 0.055 }, '-=0.45')
-    .to(nums, { opacity: 0.75, duration: 0.5, stagger: 0.045 }, '<0.1')
-    .to(side, { opacity: 1, y: 0, duration: 0.7, ease: 'travel', stagger: 0.07 }, '<0.05')
+    .to(bg, { opacity: 1, duration: 0.42, ease: 'coast' })
+    .to(panel, { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: 'brake' }, 0.06)
+    .to(lines, { yPercent: 0, duration: 0.6, ease: 'travel', stagger: 0.04 }, 0.14)
+    .to(nums, { opacity: 1, duration: 0.4, stagger: 0.035 }, '<0.06')
+    .to(side, { opacity: 1, y: 0, duration: 0.55, ease: 'travel', stagger: 0.06 }, '<0.05')
     .to(burgerLines[0], { rotate: 45, y: 3.2, duration: 0.4, ease: 'travel' }, 0)
     .to(burgerLines[1], { rotate: -45, y: -3.2, width: '100%', marginLeft: 0, duration: 0.4, ease: 'travel' }, 0)
     .to(bTxt[0], { yPercent: -110, duration: 0.4, ease: 'travel' }, 0)
@@ -31,7 +35,7 @@ export default function initNav() {
     open = force !== undefined ? force : !open;
     menu.classList.toggle('is-open', open);
     document.body.classList.toggle('menu-open', open);
-    open ? tl.timeScale(1).play() : tl.timeScale(1.5).reverse();
+    open ? tl.timeScale(1).play() : tl.timeScale(1.7).reverse();
   };
 
   /* hover nudge is driven by gsap so it never fights the reveal tween */
@@ -43,6 +47,7 @@ export default function initNav() {
   });
 
   burger.addEventListener('click', () => toggle());
+  menu.querySelector('.menu__bg').addEventListener('click', () => toggle(false));
   menu.querySelectorAll('a[href^="#"]').forEach((a) => {
     a.addEventListener('click', (e) => {
       e.preventDefault();

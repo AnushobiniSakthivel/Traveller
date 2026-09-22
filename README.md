@@ -12,18 +12,23 @@ npm run dev      # http://127.0.0.1:5188
 npm run build    # static output in dist/
 ```
 
-## The palette — "Nocturne Aubergine"
+## The palette — "Basalt Nocturne"
 
-Deliberately not the usual travel-site navy/teal/orange. Defined in
-[src/styles/tokens.css](src/styles/tokens.css).
+Landscape colours rather than screen colours, which is what stops the world reading as a
+poster and starts it reading as a place. Defined in
+[src/styles/tokens.css](src/styles/tokens.css); the six time-of-day phases that light the
+world derive from the same family in `PH` (`src/js/ride.js`).
 
 | role | value | |
 |---|---|---|
-| ground | `#100713` → `#3A2049` | deep aubergine, plum, mauve |
-| primary accent | `#38BFA2` | verdigris patina |
-| secondary accent | `#EFAE43` | marigold ochre |
-| neutral warm | `#F4EEE3` | bone |
-| neutral cool | `#AC98B8` | smoked lilac |
+| ground | `#0B0A09` → `#4A423C` | warm black through stone |
+| primary accent | `#9CB7A4` | dry sage |
+| secondary accent | `#C98A5E` | burnt terracotta |
+| neutral warm | `#F3EEE5` | oyster |
+| neutral cool | `#A89F93` | driftwood |
+
+It replaced an aubergine/verdigris/marigold scheme that read closer to synthwave than to
+somewhere you would actually go.
 
 Type: **Archivo** (variable width, kinetic display) / **Fraunces** (italic editorial) /
 **Space Mono** (data + HUD).
@@ -88,8 +93,16 @@ Chapter-specific scenery (the sea, the city) lives on the **mid** layer, never t
 one: the far layer pans seven times slower, so anything placed there stays in frame for
 two thirds of the journey. On the mid layer, one chapter is roughly one frame.
 
+**Clutter is the enemy, not detail.** Birds, cacti, palms, railings, telegraph poles,
+km signs, roadside scrub and road edge-lines were all removed: at the scale the world is
+actually seen, they read as visual noise rather than as landscape. What is left is a road,
+a light direction, and large clean masses. Where water meets land there is a wandering
+shoreline with wet sand and a foam edge, and the headland is drawn *in front* of the water
+so it never ends on a ruled line.
+
 There is a ceiling here worth naming: this is cinematic illustration, not photography.
-Genuinely photoreal scenery needs photographic or 3-D assets, which this build has none of.
+Genuinely photoreal scenery needs photographic or 3-D assets, which this build has none of —
+the reference sites lean on 24+ photographs each to do this job.
 
 ## The coach
 
@@ -102,10 +115,24 @@ from a custom property, so one geometry re-lights from dawn to night. A moving s
 crosses the glass, and after dusk the cabin fills with warm light and silhouetted
 passengers.
 
-The same anatomy is redrawn at other scales: [src/js/fleet.js](src/js/fleet.js) morphs
-it between three variants with MorphSVG, [src/js/cardart.js](src/js/cardart.js) puts a
-miniature in every route card, and `coachGlyph()` is the mark in the header, the
-preloader, the booking map and the footer.
+The coach casts no ground shadow and carries no panel seams or glass seals: at the size
+it is actually seen, those read as scratches on the image rather than as detail.
+
+The same anatomy is redrawn at other scales. [src/js/fleet.js](src/js/fleet.js) shows
+three variants that **share one body** — identical shell, wheels, glazing run and ride
+height. Only the fit-out changes (nine window bays, a glass roof, or shade louvres), and
+a light sweeps down the flank as it does. An earlier version morphed the outline between
+variants, which made the coach visibly grow and shrink as you scrolled: that reads as a
+glitch, not as a feature. [src/js/cardart.js](src/js/cardart.js) puts a miniature in every
+route card, and `coachGlyph()` is the mark in the header, the preloader and the footer.
+
+## Restraint
+
+Measured off the two reference sites: their UI text is a flat ~12px, their corner radii
+are 13–99px, their palettes are two colours, and each carries one `h1` and a handful of
+`h2`s across a 12–24 000px page. Traveller now follows that: one compact type scale, large
+radii, and no HUD/ticker/compass/coordinate chrome. The trip computer is two numbers and a
+hairline. The menu is a modal card, not a second page.
 
 ## Booking — what the site is for
 
@@ -117,16 +144,13 @@ onto one state in [src/js/booking.js](src/js/booking.js):
    and fare, and steps out of the way while you are inside the form itself.
 3. **The full three-step flow**, sitting mid-page directly after the journey:
 
-| step | what happens |
-|---|---|
-| Route | eight stops, direction swap, a calendar that knows the season's sailing days, nearby-date fares, departure slots whose remaining seats move with the date and cabin, party size, cabin class |
-| Seats | a live deck plan — 2+2 seats, 1+1 berths or cabins — with taken places, window markers, and a running "pick N more" |
-| Review | the full itinerary, plus hold luggage, galley meals and a flexible fare |
-
-Change anything anywhere and the line redraws with DrawSVG, the coach walks the chosen
-leg in the chosen direction, the arrival clock moves and the fare recounts. Confirming
-issues an animated boarding pass with a reference, a perforated stub, the chosen places
-and a barcode derived from that reference. No card details are ever collected.
+It is deliberately a **demo, not a booking system**: one panel, eight stops with a
+direction swap, a calendar that knows the season's sailing days, four departures with
+seats remaining, party size and cabin class. Change anything and the line redraws with
+DrawSVG, the coach walks the chosen leg in the chosen direction, the arrival clock moves
+and the fare recounts. Holding the seats folds the panel into a boarding pass with a
+reference, a perforated stub and a barcode derived from that reference. No card details
+are ever collected.
 
 Every dropdown is one component (`makeSelect`) — blurred panel, spring-staggered items,
 a ticked active row, and full keyboard support (arrows, Enter, Escape).
@@ -153,11 +177,10 @@ Smooth scroll is [Lenis](https://github.com/darkroomengineering/lenis), synced t
 
 ## Cursor
 
-[src/js/cursor.js](src/js/cursor.js) leads with a dot and trails a ring. The ring leans
-and stretches into the pointer's own velocity, picks up a verb or a glyph per mode
-(`link`, `drag`, `select`, `date`, `swap`, `plus`, `minus`, `go`), and **snaps to the
-exact rounded bounds of any control worth pressing** — buttons, steppers, calendar
-days, departure slots — staying glued to it while the page moves underneath.
+A dot that tracks exactly, a ring that trails behind it, and one change of state over
+anything pressable. An earlier version leaned and stretched with pointer velocity, carried
+a glyph per mode and snapped to each control's exact bounds — all of which read as busy.
+Quiet is the point.
 
 ## Type
 
@@ -181,5 +204,13 @@ SHOTS='[{"name":"hero","abs":0},{"name":"pass","sel":"#brk-pass","frac":0.3}]' n
 node tools/booking-flow.mjs   # drives the form end to end and prints the resulting ticket
 node tools/modes.mjs          # reduced-motion and mobile passes, reports horizontal overflow
 node tools/cursor.mjs         # reports the cursor's mode and snapped geometry per control
-node tools/ui-states.mjs      # opens the menu and a dropdown, and walks a listbox by keyboard
+node tools/ui-states.mjs      # menu, dropdown, keyboard listbox, and a hard fleet-scrub check
 ```
+
+`ui-states.mjs` carries two regression guards worth knowing about:
+
+- it scrubs the fleet section back and forth at speed and asserts the coach still has its
+  wheels and trim — a half-finished cross-fade being retimed left a bare box twice;
+- it wheels over an open listbox and asserts the **menu** scrolled and the page did not.
+  Lenis owns the wheel globally, so every internally-scrolling panel needs
+  `data-lenis-prevent` or the page moves instead.
