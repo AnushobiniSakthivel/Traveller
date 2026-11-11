@@ -144,6 +144,10 @@
     <a href="#fleet" data-cursor="link"><span>Fleet</span></a>
     <a href="#plan" data-cursor="link"><span>Book</span></a>
   </nav>
+  <a class="head__cta" href="#plan" data-cursor="go" data-cursor-label="book">
+    <span>Book a seat</span>
+    <svg viewBox="0 0 24 24"><path d="M4 12h14M13 7l5 5-5 5"/></svg>
+  </a>
   <button class="head__burger" id="burger" aria-label="Menu" data-cursor="link">
     <span class="head__burger-lines"><i></i><i></i></span>
     <span class="head__burger-txt"><em data-b="open">MENU</em><em data-b="close">CLOSE</em></span>
@@ -202,7 +206,7 @@
       <span class="line line--em"><em data-split>the world.</em></span>
     </h1>
     <div class="hero__foot">
-      <p class="hero__lede" data-reveal="fade">One coach, one continuous line. Coast to night city, travelled slowly.</p>
+      <p class="hero__lede">One coach, one continuous line. Coast to night city, travelled slowly.</p>
       <a class="hero__watch" href="#journey" data-cursor="link" data-cursor-label="watch">
         <span>Watch the journey</span>
         <svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
@@ -256,7 +260,12 @@
     <div class="book__intro">
       <p class="eyebrow"><i></i>Book a seat</p>
       <h2 class="h2"><span class="line"><span data-split>PICK TWO</span></span><span class="line"><span data-split>POINTS.</span></span><span class="line"><em data-split>we'll drive it.</em></span></h2>
-      <p class="book__note">Change anything. The line redraws, the clock moves and the fare recounts while you watch.</p>
+      <p class="book__note" data-reveal="fade">Change anything. The line redraws, the clock moves and the fare recounts while you watch.</p>
+      <ul class="book__assure" data-reveal-group>
+        <li data-reveal="fade"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>Seats held 48 hours, no card</li>
+        <li data-reveal="fade"><svg viewBox="0 0 24 24"><path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="9"/></svg>Change the date up to 72 hours out</li>
+        <li data-reveal="fade"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4-3 7.5-7 9-4-1.5-7-5-7-9V6z"/></svg>Fifteen years, one route, no transfers</li>
+      </ul>
     </div>
 
     <div class="book__panel">
@@ -342,7 +351,7 @@
           <div class="is-total"><i>Total</i><b id="plan-price">€0</b><em id="plan-per">—</em></div>
         </div>
 
-        <button class="btn btn--big btn--full" type="submit" id="bk-go" data-cursor="link" data-magnetic>
+        <button class="btn btn--solid btn--big btn--full" type="submit" id="bk-go" data-cursor="link" data-magnetic>
           <span class="btn__fill"></span>
           <span class="btn__label"><em>Hold these seats</em><em>Hold these seats</em></span>
           <span class="btn__arrow"><svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
@@ -452,7 +461,7 @@
         </div>
       </article>
       <div class="dest__end">
-        <p>That's the season.</p>
+        <p data-reveal="fade">That's the season.</p>
         <a class="btn" href="#plan" data-cursor="go" data-cursor-label="book" data-magnetic><span class="btn__fill"></span><span class="btn__label"><em>Book a seat</em><em>Book a seat</em></span></a>
       </div>
     </div>
@@ -521,11 +530,11 @@
     <p class="eyebrow"><i></i>Fifteen years on the line</p>
     <h2 class="h2"><span class="line"><span data-split>SLOW ADDS</span></span><span class="line"><em data-split>up.</em></span></h2>
   </div>
-  <div class="nums__grid">
-    <div class="num"><b data-num="1240" data-suffix="">0</b><span>km of continuous route</span></div>
-    <div class="num"><b data-num="41" data-suffix="">0</b><span>towns the line stops in</span></div>
-    <div class="num"><b data-num="98" data-suffix="%">0</b><span>of guests book a second line</span></div>
-    <div class="num"><b data-num="15" data-suffix="">0</b><span>years, three coaches, one route</span></div>
+  <div class="nums__grid" data-reveal-group>
+    <div class="num" data-reveal="up"><b data-num="1240" data-suffix="">0</b><span>km of continuous route</span></div>
+    <div class="num" data-reveal="up"><b data-num="41" data-suffix="">0</b><span>towns the line stops in</span></div>
+    <div class="num" data-reveal="up"><b data-num="98" data-suffix="%">0</b><span>of guests book a second line</span></div>
+    <div class="num" data-reveal="up"><b data-num="15" data-suffix="">0</b><span>years, three coaches, one route</span></div>
   </div>
   </section>
 

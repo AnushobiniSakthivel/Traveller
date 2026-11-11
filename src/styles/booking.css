@@ -338,8 +338,10 @@
 .qs__go-l{display:block;position:relative;overflow:hidden;height:1.2em;line-height:1.2}
 .qs__go-l em{display:block;font-style:normal;line-height:1.2}
 @media (max-width:760px){
-  .qs{border-radius:var(--r-lg);padding:8px;flex-direction:column;align-items:stretch}
-  .qs__sep{width:auto;height:1px;margin:0 .4em}
+  .qs{border-radius:var(--r-lg);padding:10px 12px;flex-direction:column;align-items:stretch}
+  /* the row basis would otherwise become a 130px-tall stack of rows */
+  .qs__f{flex:0 0 auto;padding:.5em .2em}
+  .qs__sep{width:auto;height:1px;margin:0 .2em}
   .qs__go{width:100%;justify-content:center;margin:.5em 0 0}
   .qs__menu{left:0;width:100%}
 }
@@ -387,9 +389,9 @@
   .rail__meta,.rail__fare i{display:none}
 }
 
-/* hero secondary action */
+/* hero secondary action — its alignment lives with the hero */
 .hero__watch{
-  display:inline-flex;align-items:center;gap:.7em;align-self:flex-end;
+  display:inline-flex;align-items:center;gap:.7em;
   font-family:var(--ff-mono);font-size:var(--fs-nano);font-weight:500;letter-spacing:.18em;text-transform:uppercase;
   color:var(--mist);padding-bottom:5px;border-bottom:1px solid var(--rule-2);
   transition:color var(--t1) var(--ease),border-color var(--t1) var(--ease);

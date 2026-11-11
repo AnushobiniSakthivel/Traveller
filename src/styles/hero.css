@@ -33,6 +33,7 @@
   display:flex;align-items:flex-end;justify-content:space-between;gap:clamp(24px,5vw,80px);
   border-top:1px solid var(--rule);padding-top:clamp(16px,2.6vh,28px);flex-wrap:wrap;
 }
+.hero__watch{align-self:flex-end}
 .hero__lede{
   max-width:46ch;color:var(--bone-2);font-size:var(--fs-lead);line-height:1.72;
   text-shadow:0 2px 22px rgba(var(--void-rgb),.85);

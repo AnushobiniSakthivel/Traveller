@@ -18,10 +18,12 @@ export default function initHero() {
       })
       .from('.hero__eyebrow', { y: 20, opacity: 0, duration: 0.9, ease: 'travel' }, 0.15)
       .from('.hero__eyebrow i', { scaleX: 0, transformOrigin: 'left center', duration: 1, ease: 'travel' }, 0.2)
-      .from('.hero__lede', { y: 28, opacity: 0, duration: 1, ease: 'travel' }, 0.55)
-      .from('.hero__foot .btn', { y: 28, opacity: 0, duration: 1, ease: 'travel' }, 0.65)
-      .from('.qs', { opacity: 0, y: 18, duration: 0.9, ease: 'travel' }, 0.8)
-      .from('.hero__watch', { opacity: 0, duration: 0.8 }, 0.95);
+      .from('.hero__foot', { y: 24, opacity: 0, duration: 1, ease: 'travel' }, 0.5)
+      .from('.hero__lede', { y: 22, opacity: 0, duration: 1, ease: 'travel' }, 0.58)
+      .from('.hero__watch', { y: 16, opacity: 0, duration: 0.9, ease: 'travel' }, 0.68)
+      .from('.qs', { opacity: 0, y: 22, duration: 1, ease: 'travel' }, 0.78)
+      /* the quick search fills in field by field, left to right */
+      .from('.qs__f, .qs__sep, .qs__go', { opacity: 0, y: 10, duration: 0.6, ease: 'travel', stagger: 0.055 }, 0.9);
 
     /* scroll-out: the type sinks away and hands the frame to the world */
     gsap.timeline({

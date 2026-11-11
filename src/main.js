@@ -7,7 +7,7 @@ import './styles/sections.css';
 import './styles/booking.css';
 
 import { gsap, ScrollTrigger, lenis } from './js/core.js';
-import { wireButtons, drawRules } from './js/util.js';
+import { wireButtons, drawRules, reveal } from './js/util.js';
 import runLoader from './js/loader.js';
 import initCursor from './js/cursor.js';
 import initNav from './js/nav.js';
@@ -39,6 +39,10 @@ function boot() {
   initVoices();
   initBooking();
   initFooter();
+
+  /* one entrance for every piece of supporting copy the sections
+     did not claim themselves */
+  reveal();
 
   /* anything the sections injected still needs a cursor */
   cursor?.bind();

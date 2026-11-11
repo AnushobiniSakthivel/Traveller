@@ -17,46 +17,46 @@ import {
 /* ── time of day, keyed to progress along the whole drive ────── */
 const PH = [
   /* pre-dawn — the blue hour before the depot opens */
-  { t: 0.00, s: ['#141821', '#3A3640', '#7E6259'], far: ['#2E3038', '#1E2027'], haze: '#3E3C44',
-    mid: ['#2A282C', '#1C1A1E'], ground: '#24211F', tarmac: '#2A2724', verge: '#26221F',
-    near: '#101010', sea: '#1E2A32', glint: '#5A7078', seaMid: '#16202A',
+  { t: 0.00, s: ['#101520', '#2E3442', '#6E5C5C'], far: ['#343846', '#232733'], haze: '#454A58',
+    mid: ['#2A282C', '#1B191D'], ground: '#24211F', tarmac: '#2A2724', verge: '#26221F',
+    near: '#0B0B0C', sea: '#1E2A32', glint: '#5A7078', seaMid: '#16202A',
     snow: '#9AA0A4', pine: '#161C18', rock: '#2A2622', pole: '#221E1C', city: ['#1E1C22', '#141318'],
     bus: '#D8D2C8', band: '#5C7264', dash: '#8A6E52', win: '#E5AC81', winA: 0.42 },
 
   /* dawn on the coast */
-  { t: 0.10, s: ['#2C2A36', '#7E5A54', '#E7AE7C'], far: ['#4A434A', '#302B31'], haze: '#5E4C48',
-    mid: ['#3A322F', '#26201E'], ground: '#332B26', tarmac: '#332C2A', verge: '#352C26',
-    near: '#181413', sea: '#2A4048', glint: '#9CB7A4', seaMid: '#1E3038',
+  { t: 0.10, s: ['#242938', '#7A5654', '#E9B184'], far: ['#524B54', '#332E37'], haze: '#6A575A',
+    mid: ['#3A322F', '#251F1D'], ground: '#332B26', tarmac: '#332C2A', verge: '#352C26',
+    near: '#131010', sea: '#2A4048', glint: '#9CB7A4', seaMid: '#1E3038',
     snow: '#E8DED2', pine: '#1C2620', rock: '#3A302A', pole: '#2E2622', city: ['#302A30', '#1E1A20'],
     bus: '#F3EEE5', band: '#9CB7A4', dash: '#C98A5E', win: '#E5AC81', winA: 0.12 },
 
   /* high noon in the basin — bleached, not blue */
-  { t: 0.36, s: ['#6E8A94', '#AEC2C2', '#F0E6D2'], far: ['#8E9392', '#6A6E70'], haze: '#C6C5B8',
+  { t: 0.36, s: ['#6C8A9A', '#B2C2C4', '#F2E8D4'], far: ['#96999A', '#70747A'], haze: '#CBC9BC',
     mid: ['#A8825E', '#7E5A3E'], ground: '#997049', tarmac: '#4E4844', verge: '#B08453',
-    near: '#3A2E28', sea: '#4C7E80', glint: '#D8E8E0', seaMid: '#356466',
+    near: '#33281F', sea: '#4C7E80', glint: '#D8E8E0', seaMid: '#356466',
     snow: '#FFFFFF', pine: '#3E5A46', rock: '#A0703F', pole: '#5E524A', city: ['#8A8E90', '#66696E'],
     bus: '#FFFFFF', band: '#8FB09A', dash: '#F3EEE5', win: '#E5AC81', winA: 0.04 },
 
   /* dusk on the pass */
-  { t: 0.63, s: ['#2A2430', '#7C4A46', '#DA8A50'], far: ['#4A4048', '#2E2830'], haze: '#604A46',
-    mid: ['#3E3230', '#28201F'], ground: '#33282A', tarmac: '#2E2828', verge: '#382C28',
-    near: '#181214', sea: '#2A4448', glint: '#8FA89A', seaMid: '#1E3236',
+  { t: 0.63, s: ['#241F2E', '#7E4842', '#E08C4E'], far: ['#514653', '#332C38'], haze: '#6B5049',
+    mid: ['#3E3230', '#271F1E'], ground: '#33282A', tarmac: '#2E2828', verge: '#382C28',
+    near: '#130F12', sea: '#2A4448', glint: '#8FA89A', seaMid: '#1E3236',
     snow: '#E0D2CC', pine: '#1E2A22', rock: '#3E322C', pole: '#2C2422', city: ['#3A3038', '#241E24'],
     bus: '#EEE3D6', band: '#9CB7A4', dash: '#C98A5E', win: '#E5AC81', winA: 0.35 },
 
   /* night, coming down into the valley */
-  { t: 0.84, s: ['#0E1016', '#1E2028', '#3E3038'], far: ['#242530', '#181920'], haze: '#2C2A34',
+  { t: 0.84, s: ['#0B0E15', '#1A1D28', '#3A2E38'], far: ['#282A38', '#1A1C25'], haze: '#31303E',
     mid: ['#1E1C22', '#141318'], ground: '#171518', tarmac: '#1E1C1E', verge: '#1A1719',
-    near: '#0A0A0C', sea: '#182830', glint: '#4A6068', seaMid: '#121E26',
+    near: '#08080A', sea: '#182830', glint: '#4A6068', seaMid: '#121E26',
     snow: '#9A9AA2', pine: '#101812', rock: '#1E1A1C', pole: '#161416', city: ['#201E26', '#16151A'],
-    bus: '#C8C2BA', band: '#5C7264', dash: '#8A6038', win: '#F0C08A', winA: 0.8 },
+    bus: '#C8C2BA', band: '#5C7264', dash: '#8A6038', win: '#E5AC81', winA: 0.8 },
 
   /* Noctis, after midnight */
-  { t: 1.00, s: ['#07080C', '#12141A', '#242630'], far: ['#181A20', '#101116'], haze: '#1E2028',
+  { t: 1.00, s: ['#05060A', '#101219', '#22242F'], far: ['#1A1C24', '#111218'], haze: '#212430',
     mid: ['#16151A', '#0E0E12'], ground: '#100F12', tarmac: '#161519', verge: '#131215',
-    near: '#060608', sea: '#101C24', glint: '#38484E', seaMid: '#0C1620',
+    near: '#050506', sea: '#101C24', glint: '#38484E', seaMid: '#0C1620',
     snow: '#8A8A92', pine: '#0A1010', rock: '#161418', pole: '#121114', city: ['#1A1820', '#101016'],
-    bus: '#B6B0AA', band: '#4E6156', dash: '#6E4C2C', win: '#F0C08A', winA: 1 }
+    bus: '#B6B0AA', band: '#4E6156', dash: '#6E4C2C', win: '#E5AC81', winA: 1 }
 ];
 
 /* chapter windows, in progress-along-the-whole-drive.
@@ -258,7 +258,7 @@ export default function initRide() {
     for (const s of starPts) {
       const tw = 0.66 + 0.34 * Math.sin(starPhase * s.f + s.x);
       ctx.globalAlpha = s.a * tw;
-      ctx.fillStyle = s.r > 1.1 ? '#FFD07A' : '#F4EEE3';
+      ctx.fillStyle = s.r > 1.1 ? '#E5AC81' : '#F5F1EA';
       ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.283); ctx.fill();
     }
     ctx.globalAlpha = 1;
@@ -337,7 +337,12 @@ export default function initRide() {
     const sunT = clamp01(map(sp, 0.02, 0.80, 0, 1));
     const sx = vw * (0.14 + sunT * 0.78);
     const sy = vh * (0.86 - Math.sin(sunT * Math.PI) * 0.74);
-    sun.style.transform = `translate3d(${sx}px,${sy}px,0) scale(${(1 + (1 - Math.sin(sunT * Math.PI)) * 0.55).toFixed(3)})`;
+    /* the sun whitens as it climbs: a disc that stays orange at noon is
+       the tell that a sky was coloured in rather than lit */
+    const alt = Math.sin(clamp01(sunT) * Math.PI);
+    sun.style.setProperty('--sun-core', mixHex('#E9B184', '#FFFDF4', alt * 0.94));
+    sun.style.setProperty('--sun-mid', mixHex('#C98A5E', '#FFEBC8', alt * 0.88));
+    sun.style.transform = `translate3d(${sx}px,${sy}px,0) scale(${(1 + (1 - alt) * 0.55).toFixed(3)})`;
     sun.style.opacity = String(clamp01(map(sp, 0.74, 0.86, 1, 0)));
     const moonT = clamp01(map(sp, 0.70, 1.0, 0, 1));
     moon.style.transform = `translate3d(${vw * (0.86 - moonT * 0.62)}px,${vh * (0.66 - Math.sin(moonT * 2.4) * 0.42)}px,0)`;

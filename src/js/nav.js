@@ -57,8 +57,29 @@ export default function initNav() {
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && open) toggle(false); });
 
-  document.querySelectorAll('.head__links a[href^="#"], .foot__col a[href^="#"], .hero__foot a[href^="#"], .dest__end a[href^="#"]').forEach((a) => {
+  document.querySelectorAll([
+    '.head__links a[href^="#"]', '.head__cta[href^="#"]', '.foot__col a[href^="#"]',
+    '.hero__foot a[href^="#"]', '.dest__end a[href^="#"]', '.rail__go[href^="#"]'
+  ].join(',')).forEach((a) => {
     a.addEventListener('click', (e) => { e.preventDefault(); scrollTo(a.getAttribute('href'), -60); });
+  });
+
+  /* ── which part of the journey you are in ──
+     The header link for the section under the top third of the screen
+     lights up, so the nav doubles as a position indicator on a page
+     that is otherwise one continuous take. */
+  const links = [...document.querySelectorAll('.head__links a[href^="#"]')];
+  links.forEach((a) => {
+    const sec = document.querySelector(a.getAttribute('href'));
+    if (!sec) return;
+    const mark = (on) => {
+      if (!on) return a.classList.remove('is-active');
+      links.forEach((l) => l.classList.toggle('is-active', l === a));
+    };
+    ScrollTrigger.create({
+      trigger: sec, start: 'top 34%', end: 'bottom 34%',
+      onToggle: (self) => mark(self.isActive)
+    });
   });
 
   /* the booking rail rides along once the hero is gone, and steps

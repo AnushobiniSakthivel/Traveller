@@ -96,13 +96,13 @@ export function coachDefs(k = 'c') {
 
   <radialGradient id="${k}-lamp" cx=".5" cy=".5" r=".5">
     <stop offset="0"   stop-color="#FFF6DF" stop-opacity="1"/>
-    <stop offset=".45" stop-color="#FFD07A" stop-opacity=".9"/>
-    <stop offset="1"   stop-color="#FFD07A" stop-opacity="0"/>
+    <stop offset=".45" stop-color="#E5AC81" stop-opacity=".9"/>
+    <stop offset="1"   stop-color="#E5AC81" stop-opacity="0"/>
   </radialGradient>
   <linearGradient id="${k}-beam" x1="0" y1="0" x2="1" y2="0">
-    <stop offset="0"   stop-color="#FFD07A" stop-opacity=".34"/>
-    <stop offset=".34" stop-color="#FFD07A" stop-opacity=".11"/>
-    <stop offset="1"   stop-color="#FFD07A" stop-opacity="0"/>
+    <stop offset="0"   stop-color="#E5AC81" stop-opacity=".34"/>
+    <stop offset=".34" stop-color="#E5AC81" stop-opacity=".11"/>
+    <stop offset="1"   stop-color="#E5AC81" stop-opacity="0"/>
   </linearGradient>
 
   <clipPath id="${k}-glaze">${glazePanels(true)}</clipPath>
@@ -154,14 +154,14 @@ export function coach(k = 'c') {
   let lit = '';
   for (let i = 0; i < 9; i++) {
     lit += `<rect class="win-lit" style="--k:${(0.55 + (i % 3) * 0.2).toFixed(2)}" `
-      + `x="${-137 + i * 25}" y="${HEAD + 2}" width="22" height="${SILL - HEAD - 4}" rx="4" fill="var(--win-lit,#FFD07A)"/>`;
+      + `x="${-137 + i * 25}" y="${HEAD + 2}" width="22" height="${SILL - HEAD - 4}" rx="4" fill="var(--win-lit,#E5AC81)"/>`;
   }
 
   /* window pillars, cut back out of the glazing run and lit down one edge */
   let pillars = '';
   for (let i = 1; i < 9; i++) {
     const px = -140 + i * 25 - 1.6;
-    pillars += `<rect x="${px}" y="${HEAD - 1}" width="3.4" height="${SILL - HEAD + 2}" fill="var(--bus-body,#F4EEE3)"/>`;
+    pillars += `<rect x="${px}" y="${HEAD - 1}" width="3.4" height="${SILL - HEAD + 2}" fill="var(--bus-body,#F5F1EA)"/>`;
   }
 
   const roof = `
@@ -183,7 +183,7 @@ export function coach(k = 'c') {
     <path d="M${cx - ARCH},${SKIRT} a${ARCH},${ARCH} 0 0 1 ${ARCH * 2},0 Z" fill="#141210"/>
     <path d="M${cx - ARCH},${SKIRT} a${ARCH},${ARCH} 0 0 1 ${ARCH * 2},0 Z" fill="url(#BUSKEY-archAO)"/>
     <path d="M${cx - ARCH},${SKIRT} a${ARCH},${ARCH} 0 0 1 ${ARCH * 2},0" fill="none"
-          stroke="var(--bus-body,#F4EEE3)" stroke-width="2.6" opacity=".55"/>
+          stroke="var(--bus-body,#F5F1EA)" stroke-width="2.6" opacity=".55"/>
     <path d="M${cx - ARCH + 1.4},${SKIRT} a${ARCH - 1.4},${ARCH - 1.4} 0 0 1 ${(ARCH - 1.4) * 2},0" fill="none"
           stroke="#000" stroke-width="1.6" opacity=".28"/>`;
 
@@ -198,7 +198,7 @@ export function coach(k = 'c') {
                fill="url(#BUSKEY-lamp)" opacity=".34"/>
 
       <!-- shell -->
-      <path id="bus-shell" d="${shellPath()}" fill="var(--bus-body,#F4EEE3)"/>
+      <path id="bus-shell" d="${shellPath()}" fill="var(--bus-body,#F5F1EA)"/>
 
       <!-- livery: skirt band rising into a chevron at the nose -->
       <g clip-path="url(#BUSKEY-shellclip)">
@@ -246,12 +246,12 @@ export function coach(k = 'c') {
 
       <!-- destination board -->
       <rect x="112" y="${ROOF + 1}" width="40" height="10" rx="1.8" fill="#0A0908" opacity=".94"/>
-      <text x="132" y="${ROOF + 8.6}" font-family="Space Mono, monospace" font-size="6.4"
-            letter-spacing=".7" fill="var(--ochre-2,#FFD07A)" text-anchor="middle">NOCTIS</text>
+      <text x="132" y="${ROOF + 8.6}" font-family="JetBrains Mono, monospace" font-size="6.4"
+            letter-spacing=".7" fill="var(--ochre-2,#E5AC81)" text-anchor="middle">NOCTIS</text>
 
       <!-- wordmark -->
-      <text x="${TAIL + 38}" y="-33" font-family="Archivo, sans-serif" font-weight="800"
-            font-size="13" letter-spacing="3.4" fill="var(--void,#100713)" opacity=".78">TRAVELLER</text>
+      <text x="${TAIL + 38}" y="-33" font-family="Instrument Sans, sans-serif" font-weight="600"
+            font-size="13" letter-spacing="3.4" fill="var(--void,#0A0908)" opacity=".78">TRAVELLER</text>
 
       <!-- driver's mirror -->
       <path d="M148,-86 q14,-3 18,-9" fill="none" stroke="var(--bus-roof,#2B2724)"
@@ -264,7 +264,7 @@ export function coach(k = 'c') {
       <!-- lamps -->
       <g id="bus-lamps">
         <rect x="${NOSE - 11}" y="-38" width="13" height="11" rx="3.2" fill="#0A0908" opacity=".75"/>
-        <rect id="bus-head" x="${NOSE - 9.5}" y="-36.5" width="10" height="8" rx="2.4" fill="var(--ochre-2,#FFD07A)"/>
+        <rect id="bus-head" x="${NOSE - 9.5}" y="-36.5" width="10" height="8" rx="2.4" fill="var(--ochre-2,#E5AC81)"/>
         <ellipse class="bus-halo" cx="${NOSE - 4}" cy="-32.5" rx="26" ry="18" fill="url(#BUSKEY-lamp)"/>
         <rect x="${NOSE - 10}" y="-24" width="9" height="4.5" rx="1.6" fill="var(--ochre,#EFAE43)" opacity=".75"/>
         <rect x="${TAIL - 2}" y="-38" width="9" height="13" rx="2.6" fill="#0A0908" opacity=".65"/>
@@ -322,7 +322,7 @@ export function coachGlyph() {
   <rect x="4.4" y="7.4" width="22.5" height="4.6" rx="1.2" fill="currentColor" opacity=".38"/>
   <path d="M29.6 7.4h.9c1.9 0 3.4 1 4.6 3l1 1.6h-6.5z" fill="currentColor" opacity=".38"/>
   <circle cx="10.6" cy="17.6" r="3.4" fill="currentColor"/>
-  <circle cx="10.6" cy="17.6" r="1.3" fill="#100713"/>
+  <circle cx="10.6" cy="17.6" r="1.3" fill="#0A0908"/>
   <circle cx="28.8" cy="17.6" r="3.4" fill="currentColor"/>
-  <circle cx="28.8" cy="17.6" r="1.3" fill="#100713"/>`;
+  <circle cx="28.8" cy="17.6" r="1.3" fill="#0A0908"/>`;
 }

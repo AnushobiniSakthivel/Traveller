@@ -46,8 +46,8 @@ export default function initVoices() {
       onThrowUpdate() { setIdx(Math.round(-this.x / step)); }
     });
 
-    gsap.from(cards, {
-      y: 70, opacity: 0, duration: 1.15, ease: 'travel', stagger: 0.09,
+    gsap.fromTo(cards, { y: 70, opacity: 0 }, {
+      y: 0, opacity: 1, duration: 1.15, ease: 'travel', stagger: 0.09,
       scrollTrigger: { trigger: sec, start: 'top 72%', once: true },
       onComplete: () => setIdx(0)
     });

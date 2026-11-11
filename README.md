@@ -21,17 +21,44 @@ world derive from the same family in `PH` (`src/js/ride.js`).
 
 | role | value | |
 |---|---|---|
-| ground | `#0B0A09` → `#4A423C` | warm black through stone |
+| ground | `#0A0908` → `#443D37` | warm black through stone |
 | primary accent | `#9CB7A4` | dry sage |
 | secondary accent | `#C98A5E` | burnt terracotta |
-| neutral warm | `#F3EEE5` | oyster |
-| neutral cool | `#A89F93` | driftwood |
+| neutral warm | `#F5F1EA` | oyster |
+| neutral cool | `#A9A096` | driftwood |
 
 It replaced an aubergine/verdigris/marigold scheme that read closer to synthwave than to
 somewhere you would actually go.
 
-Type: **Archivo** (variable width, kinetic display) / **Fraunces** (italic editorial) /
-**Space Mono** (data + HUD).
+Every translucency on the site is mixed from these five through channel tokens
+(`--void-rgb`, `--bone-rgb`, `--patina-rgb` …) rather than a hand-typed `rgba()`, so the
+panels, scrims and tints cannot drift away from the palette they are supposed to belong to.
+
+Type: **Instrument Sans** (interface and display) / **Instrument Serif** (italic accent
+lines) / **JetBrains Mono** (keys, fares and HUD).
+
+## Surfaces and motion
+
+One recipe builds every card, popover, field and form in the site, and it lives in
+[src/styles/tokens.css](src/styles/tokens.css):
+
+| token group | what it decides |
+|---|---|
+| `--surface` `--field` `--panel` `--pop` | the four depths anything can sit at over the world |
+| `--rule` `--rule-2` | the only two hairline weights |
+| `--sh-2` `--sh-3` `--sh-pop` | elevation, each carrying `--edge`, the hairline of light along a panel's top edge |
+| `--r-xs` … `--r-pill` | the radius ladder |
+| `--ease` `--t1` `--t2` `--t3` | one curve — a hard exponential settle — and three named durations |
+
+Because the world runs behind everything, every panel fill is translucent and blurred
+rather than solid: the landscape stays faintly legible through the booking form, which is
+what keeps the page reading as one place rather than as a form laid over a picture.
+
+Supporting copy shares a single entrance. Elements declare it in the markup —
+`data-reveal="fade|up|left|right|scale"`, optionally grouped with `data-reveal-group` so
+siblings travel together — and `reveal()` in [src/js/util.js](src/js/util.js) claims each
+node once, so a section animating its own scope and the global pass can never animate the
+same element twice.
 
 ## One drive, the length of the document
 
@@ -161,9 +188,9 @@ a ticked active row, and full keyboard support (arrows, Enter, Escape).
 |---|---|
 | Preloader | `DrawSVGPlugin` route draw + coach on `MotionPath`, five-panel curtain wipe |
 | Hero | `SplitText` masked character reveal over the live world, camera lifted and focused right |
-| Tickers | infinite marquee whose speed reacts to scroll velocity |
+| Header | glass on scroll, hides downward and returns upward, and marks the section you are in |
 | The Journey | chapters 01–02, world wide open |
-| Routes | pinned horizontal rail that banks into the direction of travel |
+| Routes | pinned horizontal rail that banks into the direction of travel; each card's art is a small landscape built from the same fractal noise as the world — silhouette, graded light and haze, no drawn motifs |
 | Serrat interlude | the veil re-opens for chapter 03 at exactly the minute the sun goes |
 | Fleet | `MorphSVGPlugin` morphs one coach into three; spec counters |
 | Numbers · Voices | odometer counters; `Draggable` + `InertiaPlugin` with snap |
@@ -187,6 +214,12 @@ Quiet is the point.
 One compact scale lives in [src/styles/tokens.css](src/styles/tokens.css)
 (`--fs-nano` … `--fs-display`) and everything else derives from it, so the whole
 interface can be tightened or loosened from one place rather than section by section.
+Tracking is tokenised the same way (`--tr-key`, `--tr-lab`) so the small uppercase labels
+never drift apart from section to section.
+
+The accent lines are set solid rather than in a clipped gradient: the headings are split
+into per-character spans, and a background clipped to the parent paints nothing once the
+glyphs live in its children.
 
 ## Accessibility
 

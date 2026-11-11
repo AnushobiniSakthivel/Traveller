@@ -111,7 +111,7 @@ function trim(i) {
 
   /* destination board */
   s += `<rect x="${x1 - 116}" y="${roof + 4}" width="66" height="16" rx="3" fill="#080510"/>`;
-  s += `<text x="${x1 - 83}" y="${roof + 16}" font-family="Space Mono, monospace" font-size="10"
+  s += `<text x="${x1 - 83}" y="${roof + 16}" font-family="JetBrains Mono, monospace" font-size="10"
           letter-spacing="1" fill="var(--ochre-2)" text-anchor="middle">NOCTIS</text>`;
 
   /* wheel arches + alloys */
@@ -137,7 +137,7 @@ function alloys(i) {
       <circle cx="${cx}" cy="${cy}" r="${r}" fill="#090807"/>
       <circle cx="${cx}" cy="${cy}" r="${r1(r * 0.92)}" fill="none" stroke="#2E2A26" stroke-width="2"/>
       <circle cx="${cx}" cy="${cy}" r="${r1(r * 0.66)}" fill="var(--bone-2)"/>
-      <circle cx="${cx}" cy="${cy}" r="${r1(r * 0.66)}" fill="none" stroke="#F4EEE3" stroke-width="1" opacity=".4"/>
+      <circle cx="${cx}" cy="${cy}" r="${r1(r * 0.66)}" fill="none" stroke="#F5F1EA" stroke-width="1" opacity=".4"/>
       ${spokes}
       <circle cx="${cx}" cy="${cy}" r="${r1(r * 0.2)}" fill="#221F1C"/>
     </g>`;
@@ -181,7 +181,7 @@ export default function initFleet() {
     <path id="fb-glaze" d="${glaze(V[0])}" fill="url(#flGlass)"/>
     <g id="fb-trim">${trim(0)}</g>
     <path id="fb-sheen" d="${shell(V[0])}" fill="url(#flShell)" style="mix-blend-mode:soft-light"/>
-    <text id="fb-word" x="${V[0].axR + V[0].arch + 26}" y="${V[0].skirt - 14}" font-family="Archivo, sans-serif"
+    <text id="fb-word" x="${V[0].axR + V[0].arch + 26}" y="${V[0].skirt - 14}" font-family="Instrument Sans, sans-serif"
           font-weight="800" font-size="25" letter-spacing="6" fill="var(--void)" opacity=".85">TRAVELLER</text>
     <g id="fb-wheels">${alloys(0)}</g>
     <g clip-path="url(#flClip)"><rect id="fb-sweep" x="-260" y="60" width="150" height="220"

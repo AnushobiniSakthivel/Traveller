@@ -19,8 +19,8 @@ export default function initFooter() {
     .fromTo(bus, { opacity: 0, x: 0 }, { opacity: 1, duration: 0.05 }, 0)
     .fromTo(bus, { x: 0 }, { x: () => word.clientWidth - 56, ease: 'none' }, 0);
 
-  gsap.from('.foot__col', {
-    y: 34, opacity: 0, duration: 0.9, ease: 'travel', stagger: 0.08,
+  gsap.fromTo('.foot__col', { y: 34, opacity: 0 }, {
+    y: 0, opacity: 1, duration: 0.9, ease: 'travel', stagger: 0.08,
     scrollTrigger: { trigger: '.foot__top', start: 'top 88%', once: true }
   });
 
