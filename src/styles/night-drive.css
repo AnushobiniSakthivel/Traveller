@@ -1,0 +1,119 @@
+/* Traveller after sunset */
+:root{
+ color-scheme:dark;--paper:#12111c;--paper-2:#181525;--ink:#fff5ee;--cream:#fff5ed;
+ --dim:#c0b7cb;--terra:#f2ae8e;--line:#372e46;--sand:#f6b999;--serif:Fraunces,Georgia,serif;
+}
+body{background:var(--paper)}
+:focus-visible{outline-color:#d4b9ff}
+.topbar,.topbar:has(.mobile-nav[open]){color:#fff5ed;border-color:#ffffff20;background:linear-gradient(180deg,#161222e8,#15121b11)}
+body:not(:has(.coach-story:is([data-renderer="webgl"],[data-renderer="pending"]))) .topbar{background:#151224e6}
+.topbar .brand__symbol{color:#f2b895;border-color:#f2b895}
+.topbar__cta,.coach-actions a.coach-primary,.button--dark{background:#f7bda2;color:#21172b;border-color:transparent}
+.topbar__cta:hover,.coach-actions a.coach-primary:hover,.button--dark:hover{background:#ffd2c0;color:#20182a}
+.mobile-nav nav{background:#201a2d;color:#fff5ed;border-color:#514061}
+.coach-story{background:#191427;--run:390svh}
+.coach-copy,.coach-copy:nth-child(even){color:#fff5f1;background:#221b31}
+.coach-copy:first-child{background-image:linear-gradient(115deg,#181225f0,#382b47d9),url('/tamil-nadu/erode.webp')}
+.coach-copy[data-shot="aisle"]{color:#fff5f1;background:#221a32}
+.coach-copy[data-shot="aisle"]::before{display:none}
+.coach-copy h1,.coach-copy h2{letter-spacing:-.057em;line-height:.88}
+.coach-copy h1{font-size:clamp(4.2rem,9.1vw,10rem)}
+.coach-copy h1 em,.coach-copy h2 em{font-style:normal;color:#f6bb9f}
+.coach-eyebrow,.coach-copy .coach-eyebrow,.coach-copy[data-shot="aisle"] .coach-eyebrow{color:#e8c9ff}
+.coach-copy>p:not(.coach-eyebrow){color:#e6deea}
+.coach-copy--right{width:min(34%,29rem)}
+:is([data-renderer="webgl"],[data-renderer="pending"]) .coach-copy,:is([data-renderer="webgl"],[data-renderer="pending"]) .coach-copy[data-shot="aisle"],:is([data-renderer="webgl"],[data-renderer="pending"]) .coach-copy[data-shot="arrival"]{color:#fff5f1}
+:is([data-renderer="webgl"],[data-renderer="pending"]) .coach-shade,:is([data-renderer="webgl"],[data-renderer="pending"]) [data-chapter="3"] .coach-shade,:is([data-renderer="webgl"],[data-renderer="pending"]) [data-chapter="6"] .coach-shade{
+ background:linear-gradient(90deg,#181324f5 0%,#181324cb 20%,#18132450 45%,transparent 63%),linear-gradient(0deg,#151122c9,transparent 20%);
+}
+:is([data-renderer="webgl"],[data-renderer="pending"]) [data-chapter="4"] .coach-shade{
+ background:linear-gradient(90deg,#191225e9,#191225b0 25%,transparent 61%),linear-gradient(0deg,#151122be,transparent 22%);
+}
+:is([data-renderer="webgl"],[data-renderer="pending"]) [data-chapter="5"] .coach-shade{
+ background:linear-gradient(270deg,#191325ed,#191325ab 24%,transparent 55%),linear-gradient(0deg,#151122b8,transparent 22%);
+}
+.coach-counter b{color:var(--terra)}
+.coach-progress i,.coach-dots a[aria-current]::after{background:var(--sand)}
+.coach-dots a[aria-current]::after{border-color:var(--sand)}
+.chapter-section{position:relative}
+.chapter-section::before{content:"";position:absolute;inset:0 max(1rem,calc((100vw - 88rem)/2)) 0 auto;width:1px;background:linear-gradient(#ba9af04e,#ba9af012);pointer-events:none}
+.cabins{background:radial-gradient(ellipse at 18% 6%,#2b203b,#181525 55%);border-top:1px solid #534066}
+.cabins .editorial>p,.route-section .editorial>p{max-width:37ch}
+.cabin-grid{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);align-items:stretch}
+.cabin-grid>.cabin-view{position:relative;background:#201930;border:1px solid #473856;border-radius:1rem;overflow:hidden}
+.cabin-view canvas{display:none;background:#1c172b;width:100%;height:auto;aspect-ratio:1.31;min-height:23rem;cursor:crosshair;touch-action:pan-y}
+.cabin-view[data-viewer="webgl"] canvas{display:block}
+.cabin-view[data-angle="exterior"] canvas{cursor:default}
+.cabin-view[data-viewer="webgl"] .cabin-placeholder{display:none}
+.cabin-placeholder{display:grid;min-height:20rem;place-items:center;text-align:center;padding:2rem;color:var(--dim);background:radial-gradient(ellipse,#3a2b4c,#21192e 65%)}
+.cabin-view .view-modes{display:none}
+.cabin-view[data-viewer="webgl"] .view-modes{display:flex}
+.view-modes{gap:.4rem;justify-content:center;padding:.7rem;flex-wrap:wrap;background:#211a30}
+.view-modes button{border:1px solid #715c85;border-radius:8rem;padding:.3rem .65rem;background:transparent;color:#e9dff3;min-height:42px;cursor:pointer;font-size:.82rem}
+.view-modes button[aria-pressed="true"]{background:#d1b2f2;color:#251934;border-color:transparent}
+.cabin-grid>.cabin-view figcaption{color:#c9bbd5;background:#211a31;font-size:.79rem;justify-content:space-between;border-top:1px solid #4b3b59}
+.cabin-grid>.cabin-view figcaption b{color:#fff3ef}
+.cabin-panel{background:#201a2f;border:1px solid #473856;border-radius:1rem}
+.cabin-options button{border-color:#786784!important;color:#efe3f9}
+.cabin-options button[aria-pressed="true"]{background:#f6b89d;color:#281b30;border-color:transparent!important}
+.cabin-options button:hover:not([aria-pressed="true"]){background:#352749}
+.seat-plan__front{background:#392d4b}
+.seat-map{border-color:#584264}
+.seat-map__row{gap:.85rem}
+.seat-map__group{gap:.22rem}
+.seat-picker{min-width:2rem;min-height:2rem;border-radius:.34rem;border:1px solid #846d9b;background:#322743;color:#f8e9fb;font:700 .63rem/1 var(--sans);cursor:pointer}
+.seat-picker:hover,.seat-picker[aria-current="true"]{background:#f7bb9e;color:#271a2f;border-color:#f7bb9e}
+.seat-picker--empty{display:inline-block;min-width:2rem}
+#active-seat{min-height:2.2em;margin-top:.55rem;color:#d4bddf;font-size:.78rem}
+.route-section{background:#14121e}
+.route-card{border-color:#48384f}
+.route-card img{border-radius:.65rem;filter:saturate(.82) brightness(.83);transition:filter .2s ease}
+.route-card:focus-within img,.route-card:hover img{filter:saturate(1) brightness(1)}
+.route-card a{color:#ffc3a8}
+.charter-section{background:radial-gradient(ellipse at 80% 12%,#29213d,#1a1628 68%);border-block:1px solid #3d3150}
+.charter-form{background:#14111f;border-color:#453551}
+.charter-section input,.charter-section select{background:#211b30;color:#fff5ee;border-color:#645373}
+.charter-section .charter-trip-options span{color:#eee4f2;background:#282036;border-color:#645373}
+.charter-section .charter-trip-options input:checked + span{background:#dbc2f6;color:#24182f;border-color:transparent}
+.charter-section .charter-form button[type="submit"]{background:#f7bda2;color:#21172b}
+.charter-section output{background:#2a2039;color:#fff5ee!important;border-color:#674c80}
+.charter-section output *{color:inherit}
+.charter-section .charter-note,.charter-section .charter-error{color:#f3c0cb}
+.faq,.site-footer{background:#12101c}
+.site-footer{background:#0f0d17;border-top:1px solid #483752}
+@media(max-aspect-ratio:94/100){
+ .coach-story{--run:340svh}
+ :is([data-renderer="webgl"],[data-renderer="pending"]) .coach-shade,:is([data-renderer="webgl"],[data-renderer="pending"]) [data-chapter="3"] .coach-shade,:is([data-renderer="webgl"],[data-renderer="pending"]) [data-chapter="4"] .coach-shade,:is([data-renderer="webgl"],[data-renderer="pending"]) [data-chapter="5"] .coach-shade,:is([data-renderer="webgl"],[data-renderer="pending"]) [data-chapter="6"] .coach-shade{
+  background:linear-gradient(180deg,#161121fa,#161121a9 32%,transparent 60%),linear-gradient(0deg,#141020ba,transparent 19%);
+ }
+}
+@media(max-width:780px){
+ .cabin-grid{grid-template-columns:minmax(0,1fr)}
+ .cabin-view canvas{aspect-ratio:1.11;min-height:17rem}
+ .chapter-section::before{display:none}
+}
+@media(prefers-reduced-motion:reduce){.route-card img{transition:none}}
+.charter-fields :is(input,select){color-scheme:dark}
+.charter-small{color:#c7bcd7}
+/* The grading belongs behind the canvas, not in a rectangular copy block. */
+.coach-story:is([data-renderer="webgl"],[data-renderer="pending"]) .coach-copy{background:transparent}
+:is([data-renderer="webgl"],[data-renderer="pending"]) .coach-copy[data-shot="departure"] h1{font-size:clamp(4.1rem,8.3vw,9.25rem)}
+@media(max-aspect-ratio:94/100){
+ :is([data-renderer="webgl"],[data-renderer="pending"]) .coach-copy[data-shot="departure"] h1{font-size:clamp(3.1rem,10.6vw,6.3rem)}
+}
+
+/* The booking module imports its own base stylesheet after this one. */
+#quote.charter-section{color:#fff5ee;background:radial-gradient(ellipse at 80% 12%,#29213d,#1a1628 68%);border-color:#4a375b}
+#quote .charter-fields :is(input,select){background-color:#241d33;color:#fff5ee;color-scheme:dark;border-color:#715c82}
+#quote .charter-small{color:#d1c5de}
+#quote .charter-form{background:#14111f;border-color:#6d517e}
+#quote .charter-error{color:#f3b2bd}
+.cabin-view[data-angle="cockpit"] canvas{cursor:default}
+.view-modes #party-lights{border-color:#c894e4;color:#f0ccff}
+.view-modes #party-lights[aria-pressed="true"]{background:#efb8e8;color:#211528}
+.route-card img{filter:saturate(.91) brightness(.95);background:#2b2140}
+.route-card:focus-within img,.route-card:hover img{filter:saturate(1.05) brightness(1.05)}
+
+.route-card--mamallapuram img{object-position:50% 36%}
+.route-card--yercaud img{object-position:50% 61%}
+.route-card--erode img{object-position:50% 65%}

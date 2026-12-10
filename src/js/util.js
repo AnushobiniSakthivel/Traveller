@@ -23,17 +23,51 @@ export function revealChars(scope, { trigger, start = 'top 82%', delay = 0, stag
   });
 }
 
-/* fade-and-rise for supporting copy */
-export function revealFade(scope, { start = 'top 84%' } = {}) {
-  const items = [...scope.querySelectorAll('[data-reveal="fade"], .eyebrow, .chapter__meta li')];
-  items.forEach((el, i) => {
-    if (reduced) return;
-    gsap.from(el, {
-      y: 26, opacity: 0, duration: 1, ease: 'coast', delay: i * 0.05,
-      scrollTrigger: { trigger: el, start, once: true }
+/* ── the house reveal ──
+   One entrance for every piece of supporting content on the site:
+   it rises a short distance out of nothing on an exponential settle.
+   Elements claim themselves with `__rv` so a section calling this on
+   its own scope and the global pass can never animate the same node
+   twice. Variants are declared in the markup, never in JS. */
+const VARIANT = {
+  fade:  { y: 24, x: 0, scale: 1 },
+  up:    { y: 34, x: 0, scale: 1 },
+  left:  { y: 0, x: -26, scale: 1 },
+  right: { y: 0, x: 26, scale: 1 },
+  scale: { y: 16, x: 0, scale: 0.97 }
+};
+
+export function reveal(scope = document, { start = 'top 86%', once = true } = {}) {
+  const sel = '[data-reveal], .eyebrow, .chapter__meta li';
+  const items = [...(scope.matches?.(sel) ? [scope] : []), ...scope.querySelectorAll(sel)];
+
+  /* siblings that enter together travel together */
+  const groups = new Map();
+  items.forEach((el) => {
+    if (el.__rv) return;
+    el.__rv = 1;
+    const key = el.closest('[data-reveal-group]') || el.parentElement;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(el);
+  });
+
+  groups.forEach((els) => {
+    els.forEach((el, i) => {
+      const v = VARIANT[el.dataset.reveal] || VARIANT.fade;
+      if (reduced) { gsap.set(el, { opacity: 1, x: 0, y: 0, scale: 1 }); return; }
+      gsap.fromTo(el,
+        { y: v.y, x: v.x, scale: v.scale, opacity: 0 },
+        {
+          y: 0, x: 0, scale: 1, opacity: 1,
+          duration: 0.95, ease: 'travel', delay: i * 0.07 + (+el.dataset.revealDelay || 0),
+          scrollTrigger: { trigger: el, start, once }
+        });
     });
   });
 }
+
+/* kept so the section modules read the way they always did */
+export const revealFade = (scope, opts) => reveal(scope, opts);
 
 /* draws the small rule inside .eyebrow when it enters */
 export function drawRules(root = document) {
@@ -75,9 +109,13 @@ export function wireButtons(root = document) {
     const arrow = btn.querySelector('.btn__arrow svg');
     if (labels.length === 2) gsap.set(labels[1], { yPercent: 100 });
 
+    /* both fills are light, so the label always inverts to the ground */
+    const ink = cssVar('--void');
+    const rest = btn.classList.contains('btn--solid') ? cssVar('--void') : cssVar('--bone');
+
     const enter = () => {
       gsap.to(fill, { yPercent: 0, duration: 0.62, ease: 'travel' });
-      gsap.to(btn, { color: '#100713', duration: 0.3 });
+      gsap.to(btn, { color: ink, duration: 0.3 });
       if (labels.length === 2) {
         gsap.to(labels[0], { yPercent: -100, duration: 0.5, ease: 'travel' });
         gsap.to(labels[1], { yPercent: 0, duration: 0.5, ease: 'travel' });
@@ -87,7 +125,7 @@ export function wireButtons(root = document) {
     const leave = () => {
       gsap.to(fill, { yPercent: -101, duration: 0.55, ease: 'coast',
         onComplete: () => gsap.set(fill, { yPercent: 101 }) });
-      gsap.to(btn, { color: '#F4EEE3', duration: 0.3 });
+      gsap.to(btn, { color: rest, duration: 0.3 });
       if (labels.length === 2) {
         gsap.to(labels[0], { yPercent: 0, duration: 0.5, ease: 'travel' });
         gsap.to(labels[1], { yPercent: 100, duration: 0.5, ease: 'travel' });
@@ -110,6 +148,9 @@ export function countTo(el, value, { suffix = '', duration = 2, pad = 0 } = {}) 
     }
   });
 }
+
+/* read a design token from the one place they are defined */
+export const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
 export const lerp = (a, b, t) => a + (b - a) * t;
 export const clamp01 = (v) => Math.min(1, Math.max(0, v));

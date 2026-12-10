@@ -22,10 +22,10 @@ export default function initDestinations() {
       card.style.setProperty('--my', `${((e.clientY - r.top) / r.height) * 100}%`);
     });
     if (!reduced) {
-      const qy = gsap.quickTo(card, 'y', { duration: 0.6, ease: 'power3' });
-      const qr = gsap.quickTo(card, 'rotate', { duration: 0.7, ease: 'power3' });
-      card.addEventListener('pointerenter', () => { qy(-14); qr(-0.7); });
-      card.addEventListener('pointerleave', () => { qy(0); qr(0); });
+      const qy = gsap.quickTo(card, 'y', { duration: 0.7, ease: 'power3' });
+      const qs = gsap.quickTo(card, 'scale', { duration: 0.7, ease: 'power3' });
+      card.addEventListener('pointerenter', () => { qy(-10); qs(1.018); });
+      card.addEventListener('pointerleave', () => { qy(0); qs(1); });
     }
   });
 

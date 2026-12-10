@@ -1,56 +1,125 @@
 /* ══════════════════════════════════════════════════════════════
-   TRAVELLER — palette "NOCTURNE AUBERGINE"
-   Deep aubergine ground · verdigris patina · marigold ochre ·
-   smoked lilac · warm bone. Deliberately not the usual
-   travel-site navy/teal/orange.
+   TRAVELLER — palette "BASALT NOCTURNE"
+   A warm black ground the colour of wet basalt, oyster bone,
+   dry sage and burnt terracotta. Landscape colours rather than
+   screen colours — which is what stops the world reading as a
+   poster and starts it reading as a place.
+
+   Everything downstream derives from this file: colour, surface,
+   radius, shadow, type and motion. Nothing else may invent a
+   literal — if a value is needed twice, it belongs here.
    ══════════════════════════════════════════════════════════════ */
 :root{
-  /* ground */
-  --void:      #100713;
-  --void-2:    #170C1D;
-  --plum:      #1F1028;
-  --plum-2:    #2C1738;
-  --plum-3:    #3A2049;
-  --mauve:     #4E2E60;
+  /* ── ground — warm black through stone ── */
+  --void:      #0A0908;
+  --void-2:    #0F0E0D;
+  --plum:      #161413;
+  --plum-2:    #201D1B;
+  --plum-3:    #2C2825;
+  --mauve:     #443D37;
 
-  /* accents */
-  --patina:    #38BFA2;
-  --patina-2:  #7FE0C8;
-  --patina-dk: #1B6D5C;
-  --ochre:     #EFAE43;
-  --ochre-2:   #FFD07A;
-  --ochre-dk:  #A76F1E;
-  --clay:      #C96B4E;
+  /* ── accents — dry sage, burnt terracotta ── */
+  --patina:    #9CB7A4;
+  --patina-2:  #C6D8CB;
+  --patina-dk: #5C7264;
+  --ochre:     #C98A5E;
+  --ochre-2:   #E5AC81;
+  --ochre-dk:  #8B5A38;
+  --clay:      #B0553E;
 
-  /* neutrals */
-  --bone:      #F4EEE3;
-  --bone-2:    #DCD2C4;
-  --mist:      #AC98B8;
-  --mist-dim:  #7A6685;
+  /* ── neutrals — oyster ── */
+  --bone:      #F5F1EA;
+  --bone-2:    #DCD5C9;
+  --mist:      #A9A096;
+  --mist-dim:  #7B7369;
 
-  /* semantic */
+  /* ── channels — so every translucency is mixed from the palette
+        rather than from a hand-typed rgb triple ── */
+  --void-rgb:   10,9,8;
+  --bone-rgb:   245,241,234;
+  --mist-rgb:   169,160,150;
+  --patina-rgb: 156,183,164;
+  --ochre-rgb:  201,138,94;
+
+  /* ── semantic ── */
   --bg:        var(--void);
   --fg:        var(--bone);
-  --muted:     var(--mist);
-  --rule:      rgba(172,152,184,.16);
-  --rule-2:    rgba(172,152,184,.30);
-  --glass:     rgba(31,16,40,.62);
 
-  /* sky phases for the journey */
-  --sky-dawn-a:  #2A1330;  --sky-dawn-b:  #7E3B4B;  --sky-dawn-c: #EFAE43;
-  --sky-noon-a:  #2E6E86;  --sky-noon-b:  #86C7C2;  --sky-noon-c: #F6E2B8;
-  --sky-dusk-a:  #241033;  --sky-dusk-b:  #6B2547;  --sky-dusk-c: #D97C3F;
-  --sky-night-a: #07040C;  --sky-night-b: #150B22;  --sky-night-c: #2A1740;
+  /* ── hairlines ── */
+  --rule:      rgba(var(--bone-rgb),.09);
+  --rule-2:    rgba(var(--bone-rgb),.17);
 
-  /* type */
-  --ff-sans: "Archivo", "Helvetica Neue", Arial, sans-serif;
-  --ff-serif:"Fraunces", "Times New Roman", Georgia, serif;
-  --ff-mono: "Space Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  /* ── surfaces — the world runs behind everything, so every fill
+        is translucent and every panel is lit from its top edge ── */
+  --surface:   rgba(var(--bone-rgb),.035);
+  --field:     rgba(var(--void-rgb),.44);
+  --field-hi:  rgba(var(--void-rgb),.66);
+  --glass:     rgba(var(--void-rgb),.62);
 
-  /* rhythm */
-  --pad: clamp(18px, 4.2vw, 76px);
-  --maxw: 1560px;
-  --ease: cubic-bezier(.22,.61,.36,1);
-  --ease-io: cubic-bezier(.76,0,.24,1);
-  --header-h: 78px;
+  /* panels: one recipe, used by every card, popover and form */
+  --panel:     linear-gradient(168deg,rgba(var(--bone-rgb),.055),rgba(var(--void-rgb),.42));
+  --panel-3:   rgba(var(--void-rgb),.52);
+  --pop:       linear-gradient(170deg,rgba(32,29,27,.98),rgba(12,11,10,.99));
+
+  /* accent washes */
+  --tint-sage: rgba(var(--patina-rgb),.10);
+  --tint-warm: rgba(var(--ochre-rgb),.11);
+
+  /* the hairline of light along a panel's top edge */
+  --edge:      inset 0 1px 0 rgba(var(--bone-rgb),.07);
+
+  /* ── elevation ── */
+  --sh-2: 0 20px 44px -28px rgba(0,0,0,.9), var(--edge);
+  --sh-3: 0 44px 96px -52px rgba(0,0,0,1), var(--edge);
+  --sh-pop: 0 30px 70px -34px rgba(0,0,0,.96), 0 0 0 1px rgba(var(--bone-rgb),.05);
+
+  /* ── radii ── */
+  --r-xs:   8px;
+  --r-sm:  11px;
+  --r-md:  14px;
+  --r-lg:  18px;
+  --r-xl:  24px;
+  --r-pill: 999px;
+
+  --blur:   18px;
+  --blur-2: 28px;
+
+  /* ── type ──
+     Instrument Sans carries the interface, Instrument Serif takes
+     the accent lines, JetBrains Mono does the small keys. Three
+     families, one voice. */
+  --ff-sans: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+  --ff-serif:"Instrument Serif", "Times New Roman", Georgia, serif;
+  --ff-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  /* type scale — deliberately compact; nothing shouts */
+  --fs-nano:    .5rem;      /* tiny mono keys */
+  --fs-micro:   .56rem;
+  --fs-mono:    .62rem;     /* standard mono label */
+  --fs-small:   .78rem;
+  --fs-body:    clamp(.84rem, .88vw, .92rem);
+  --fs-lead:    clamp(.86rem, .96vw, .98rem);
+  --fs-h3:      clamp(1.02rem, 1.25vw, 1.24rem);
+  --fs-h2:      clamp(1.7rem, 3.9vw, 3.3rem);
+  --fs-display: clamp(2rem, 5.1vw, 4.7rem);
+
+  /* tracking, kept in one place so labels never drift apart */
+  --tr-key:  .22em;   /* mono keys and eyebrows */
+  --tr-lab:  .15em;   /* buttons and small caps */
+
+  /* ── rhythm ── */
+  --pad: clamp(16px, 3.4vw, 58px);
+  --maxw: 1480px;
+  --header-h: 66px;
+  --sec-pad: clamp(58px, 8.5vh, 112px);
+
+  /* ── motion ──
+     One curve does all of it: a hard exponential settle, which is what
+     makes a hover feel answered rather than eased. Durations are named
+     so nothing on the site invents its own timing. */
+  --ease:    cubic-bezier(.16,1,.3,1);
+  --spring:  linear(0,.28 8%,.66 17%,.93 24%,1.04 30%,1.06 37%,1.02 49%,.996 65%,1);
+  --t1: .28s;
+  --t2: .46s;
+  --t3: .72s;
 }

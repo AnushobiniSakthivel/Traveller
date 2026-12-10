@@ -1,55 +1,71 @@
+/* ══════════════════════════════════════════════════════════════
+   CURSOR — quiet, and only as loud as it needs to be.
+
+   A dot that tracks exactly, a ring that lags behind it, and one
+   change of state over anything you can press. No glyphs, no
+   velocity gymnastics, no snapping to element bounds: those read
+   as busy, and busy is the opposite of what this should feel like.
+   ══════════════════════════════════════════════════════════════ */
 import { gsap, reduced, isTouch } from './core.js';
 
 export default function initCursor() {
-  if (isTouch || reduced) return;
+  if (isTouch || reduced) return null;
+
   const el = document.querySelector('.cursor');
+  if (!el) return null;
   const dot = el.querySelector('.cursor__dot');
   const ring = el.querySelector('.cursor__ring');
-  const label = el.querySelector('.cursor__label span');
+  const labelWrap = el.querySelector('.cursor__label');
+  const label = labelWrap.querySelector('span');
   document.documentElement.classList.add('no-cursor');
 
-  const xTo = gsap.quickTo(el, 'x', { duration: 0.12, ease: 'power3' });
-  const yTo = gsap.quickTo(el, 'y', { duration: 0.12, ease: 'power3' });
-  const rx = gsap.quickTo(ring, 'x', { duration: 0.45, ease: 'power3' });
-  const ry = gsap.quickTo(ring, 'y', { duration: 0.45, ease: 'power3' });
+  /* the dot is immediate; the ring trails, which is the whole effect */
+  const dx = gsap.quickTo(dot, 'x', { duration: 0.06, ease: 'none' });
+  const dy = gsap.quickTo(dot, 'y', { duration: 0.06, ease: 'none' });
+  const rx = gsap.quickTo(ring, 'x', { duration: 0.5, ease: 'power3' });
+  const ry = gsap.quickTo(ring, 'y', { duration: 0.5, ease: 'power3' });
+  const lx = gsap.quickTo(labelWrap, 'x', { duration: 0.42, ease: 'power3' });
+  const ly = gsap.quickTo(labelWrap, 'y', { duration: 0.42, ease: 'power3' });
 
   let shown = false;
   window.addEventListener('pointermove', (e) => {
-    xTo(e.clientX); yTo(e.clientY);
-    rx(0); ry(0);
-    if (!shown) { shown = true; gsap.to(el, { opacity: 1, duration: 0.4 }); }
-  });
-  window.addEventListener('pointerdown', () => gsap.to(ring, { scale: 0.72, duration: 0.25, ease: 'power3' }));
-  window.addEventListener('pointerup', () => gsap.to(ring, { scale: 1, duration: 0.4, ease: 'brake' }));
-  document.addEventListener('mouseleave', () => gsap.to(el, { opacity: 0, duration: 0.3 }));
+    dx(e.clientX); dy(e.clientY);
+    rx(e.clientX); ry(e.clientY);
+    lx(e.clientX); ly(e.clientY);
+    if (!shown) { shown = true; gsap.to(el, { opacity: 1, duration: 0.35 }); }
+  }, { passive: true });
 
-  const setMode = (mode, text) => {
-    if (mode === 'link') {
-      gsap.to(ring, { scale: 1.55, opacity: 0.5, duration: 0.4, ease: 'travel' });
-      gsap.to(dot, { scale: 0.4, duration: 0.4 });
-      gsap.to(label.parentElement, { opacity: 0, duration: 0.2 });
-    } else if (mode === 'drag') {
-      label.textContent = text || 'drag';
-      gsap.to(ring, { scale: 1.95, opacity: 1, duration: 0.4, ease: 'travel' });
-      gsap.to(dot, { scale: 0, duration: 0.3 });
-      gsap.to(label.parentElement, { opacity: 1, duration: 0.3 });
-      gsap.to('.cursor__prog', { fill: '#F4EEE3', duration: 0.3 });
-    } else {
-      gsap.to(ring, { scale: 1, opacity: 1, duration: 0.45, ease: 'travel' });
-      gsap.to(dot, { scale: 1, duration: 0.4 });
-      gsap.to(label.parentElement, { opacity: 0, duration: 0.2 });
-      gsap.to('.cursor__prog', { fill: 'transparent', duration: 0.2 });
+  window.addEventListener('pointerdown', () => gsap.to(ring, { scale: 0.86, duration: 0.2, ease: 'power3' }));
+  window.addEventListener('pointerup', () => gsap.to(ring, { scale: el.dataset.on ? 1.9 : 1, duration: 0.5, ease: 'brake' }));
+  document.addEventListener('mouseleave', () => { shown = false; gsap.to(el, { opacity: 0, duration: 0.3 }); });
+
+  const enter = (text) => {
+    el.dataset.on = '1';
+    gsap.to(ring, { scale: 1.9, duration: 0.45, ease: 'brake', overwrite: 'auto' });
+    gsap.to(dot, { scale: 0, duration: 0.3, overwrite: 'auto' });
+    if (text) {
+      label.textContent = text;
+      gsap.to(labelWrap, { opacity: 1, y: 0, duration: 0.3, ease: 'travel', overwrite: 'auto' });
     }
   };
-
-  const bind = () => {
-    document.querySelectorAll('[data-cursor]').forEach((n) => {
-      if (n.__cb) return; n.__cb = 1;
-      const m = n.dataset.cursor;
-      n.addEventListener('pointerenter', () => setMode(m, n.dataset.cursorLabel));
-      n.addEventListener('pointerleave', () => setMode(null));
-    });
+  const leave = () => {
+    delete el.dataset.on;
+    gsap.to(ring, { scale: 1, duration: 0.5, ease: 'brake', overwrite: 'auto' });
+    gsap.to(dot, { scale: 1, duration: 0.4, overwrite: 'auto' });
+    gsap.to(labelWrap, { opacity: 0, duration: 0.2, overwrite: 'auto' });
   };
+  gsap.set(labelWrap, { opacity: 0 });
+
+  const SEL = 'a,button,[data-cursor],input,label,summary';
+  function bind(root = document) {
+    root.querySelectorAll(SEL).forEach((n) => {
+      if (n.__cb || n.disabled) return;
+      n.__cb = 1;
+      n.addEventListener('pointerenter', () => enter(n.dataset.cursorLabel));
+      n.addEventListener('pointerleave', leave);
+    });
+  }
   bind();
+
   return { bind };
 }

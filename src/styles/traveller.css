@@ -1,0 +1,25 @@
+/* Render the public layout before the JavaScript and optional 3D scene arrive. */
+@import './india.css';
+@import './coach-story.css';
+@import './night-drive.css';
+@import './charter.css';
+@import './fleet.css';
+@import './shared-tours.css';
+
+.journey-startup .coach-story:not([data-renderer]),
+.coach-story[data-renderer="pending"] {
+  height:calc(var(--view) + var(--run));
+}
+.journey-startup .coach-story:not([data-renderer]) .coach-copy:not(:first-child) {
+  display:none;
+}
+.coach-story[data-renderer="pending"] #coach-view,
+.coach-story[data-renderer="pending"] .coach-shade {
+  visibility:hidden;
+}
+.journey-startup .coach-story:not([data-renderer]) .coach-copy:first-child {
+  background-image:none;
+}
+.journey-startup .coach-story:not([data-renderer]) .coach-copy:first-child::before {
+  display:none;
+}

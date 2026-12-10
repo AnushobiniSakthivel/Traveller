@@ -1,33 +1,26 @@
 /* ══════════════════════════════════════════════════════════════
    WORLD — procedural generation of the overland landscape.
-   Nothing here is a bitmap: every ridge, dune, pine, streetlight
-   and the coach itself is built from math so the journey stays
-   sharp at any viewport and can be re-lit for four times of day.
+   Nothing here is a bitmap. The silhouettes come from ridged
+   fractal noise rather than sine humps, every mass is filled with
+   a light-direction gradient, and distance is sold with real
+   aerial perspective — which is the difference between a vector
+   illustration and a photographed one.
    ══════════════════════════════════════════════════════════════ */
+
+import { coach, coachDefs } from './coach.js';
+import {
+  rng, noise1, soft, ridged, smoothstep as smooth, p2,
+  fillDown, profile, snowFields, shadowFaces
+} from './terrain.js';
 
 export const H = 1000;          // world height in user units
 export const W = 14000;         // road-layer width
 export const X0 = 620;          // bus start x (lead-in)
-export const XEND = W - 1800;   // bus end x
+export const XEND = W - 700;    // bus end x — deep into Noctis
 export const SPAN = XEND - X0;
 export const HORIZON = 548;
 export const ROAD_W = 62;       // road band thickness
 
-/* deterministic noise so the landscape is identical every load */
-function rng(seed) {
-  let a = seed >>> 0;
-  return () => {
-    a += 0x6D2B79F5;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-const smooth = (a, b, x) => {
-  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
-  return t * t * (3 - 2 * t);
-};
 const n2 = (r) => r() * 2 - 1;
 
 /* ── the road profile: one continuous line, coast → basin → pass → city ── */
@@ -50,71 +43,108 @@ function roadPathD(step = 46) {
 }
 export const ROAD_D = roadPathD();
 
-/* ── helpers ── */
-const p2 = (n) => Math.round(n * 10) / 10;
-function polyDown(pts, bottom = H + 40) {
-  let d = `M${p2(pts[0][0])},${p2(pts[0][1])}`;
-  for (let i = 1; i < pts.length; i++) d += `L${p2(pts[i][0])},${p2(pts[i][1])}`;
-  d += `L${p2(pts[pts.length - 1][0])},${bottom}L${p2(pts[0][0])},${bottom}Z`;
-  return d;
-}
-function ridgePts(x0, x1, step, fn) {
-  const pts = [];
-  for (let x = x0; x <= x1; x += step) pts.push([x, fn(x)]);
-  return pts;
+/* ════════════ shared light ════════════
+   One gradient vocabulary, mapped in world units so every layer is
+   lit from the same place no matter how wide it is. */
+function lightDefs(k) {
+  return `
+  <linearGradient id="${k}-rockA" gradientUnits="userSpaceOnUse" x1="0" y1="250" x2="0" y2="900">
+    <stop offset="0" style="stop-color:var(--far-a)"/><stop offset="1" style="stop-color:var(--far-b)"/>
+  </linearGradient>
+  <linearGradient id="${k}-rockB" gradientUnits="userSpaceOnUse" x1="0" y1="320" x2="0" y2="980">
+    <stop offset="0" style="stop-color:var(--rock)"/><stop offset="1" style="stop-color:var(--mid-b)"/>
+  </linearGradient>
+  <linearGradient id="${k}-midA" gradientUnits="userSpaceOnUse" x1="0" y1="330" x2="0" y2="1000">
+    <stop offset="0" style="stop-color:var(--mid-a)"/><stop offset="1" style="stop-color:var(--mid-b)"/>
+  </linearGradient>
+  <linearGradient id="${k}-snow" gradientUnits="userSpaceOnUse" x1="0" y1="130" x2="0" y2="420">
+    <stop offset="0"   style="stop-color:var(--snow)" stop-opacity=".92"/>
+    <stop offset=".55" style="stop-color:var(--snow)" stop-opacity=".55"/>
+    <stop offset="1"   style="stop-color:var(--snow)" stop-opacity="0"/>
+  </linearGradient>
+
+  <linearGradient id="${k}-deep" gradientUnits="userSpaceOnUse" x1="0" y1="470" x2="0" y2="1020">
+    <stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".40"/>
+  </linearGradient>
+  <linearGradient id="${k}-rim" gradientUnits="userSpaceOnUse" x1="0" y1="150" x2="0" y2="640">
+    <stop offset="0" stop-color="#FFFFFF" stop-opacity=".3"/>
+    <stop offset=".35" stop-color="#FFFFFF" stop-opacity=".1"/>
+    <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="${k}-air" gradientUnits="userSpaceOnUse" x1="0" y1="${HORIZON - 60}" x2="0" y2="${HORIZON + 150}">
+    <stop offset="0"   style="stop-color:var(--far-haze)" stop-opacity=".42"/>
+    <stop offset=".45" style="stop-color:var(--far-haze)" stop-opacity=".16"/>
+    <stop offset="1"   style="stop-color:var(--far-haze)" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="${k}-dune" gradientUnits="userSpaceOnUse" x1="0" y1="620" x2="0" y2="1000">
+    <stop offset="0" stop-color="#FFFFFF" stop-opacity=".14"/>
+    <stop offset=".4" stop-color="#FFFFFF" stop-opacity="0"/>
+    <stop offset="1" stop-color="#000000" stop-opacity=".26"/>
+  </linearGradient>
+  <linearGradient id="${k}-sea" gradientUnits="userSpaceOnUse" x1="0" y1="${HORIZON + 74}" x2="0" y2="${HORIZON + 330}">
+    <stop offset="0" style="stop-color:var(--sea-glint)" stop-opacity=".5"/>
+    <stop offset=".18" style="stop-color:var(--sea)"/>
+    <stop offset="1" style="stop-color:var(--sea-mid)"/>
+  </linearGradient>
+  <radialGradient id="${k}-cloud" cx=".5" cy=".62" r=".5">
+    <stop offset="0" style="stop-color:var(--far-haze)" stop-opacity=".75"/>
+    <stop offset="1" style="stop-color:var(--far-haze)" stop-opacity="0"/>
+  </radialGradient>`;
 }
 
-/* ════════════ FAR LAYER — distant ranges, sea horizon, skyline ════════════ */
+/* ════════════ FAR LAYER — cloud banks, distant ranges, sea, skyline ════════════ */
 export function farLayer(depth) {
   const w = Math.ceil(SPAN * depth + 3200);
   const r = rng(9174);
+  /* a feature that belongs at road-progress t sits at t·W·depth in this
+     layer's own space — the camera pans each layer by exactly that much. */
+  const T = (t) => t * W * depth;
   let s = '';
 
-  /* haze band along the horizon */
-  s += `<rect x="0" y="${HORIZON - 6}" width="${w}" height="${H - HORIZON + 46}" fill="var(--far-haze,#3A1738)" opacity=".34"/>`;
+  /* cloud banks, sitting on the haze */
+  for (let i = 0; i < 26; i++) {
+    const cx = r() * w, cy = 150 + r() * 260;
+    const rx = 180 + r() * 340, ry = 26 + r() * 44;
+    s += `<ellipse cx="${p2(cx)}" cy="${p2(cy)}" rx="${p2(rx)}" ry="${p2(ry)}" `
+      + `fill="url(#far-cloud)" opacity="${(0.22 + r() * 0.4).toFixed(2)}"/>`;
+  }
 
-  /* two silhouette ranges */
-  const range = (amp, base, seed, cls, op) => {
-    const rr = rng(seed);
-    const pts = ridgePts(-200, w + 200, 60, (x) => {
-      const t = x / w;
+  /* haze band along the horizon */
+  s += `<rect x="0" y="${HORIZON - 10}" width="${w}" height="${H - HORIZON + 60}" `
+    + `fill="var(--far-haze,#3A1738)" opacity=".3"/>`;
+
+  /* two ranges — ridged noise, gradient-lit, snow above the line, shadowed faces */
+  const range = (seed, amp, base, freq, grad, snowY, op) => {
+    const n = noise1(seed);
+    const nb = noise1(seed + 991);
+    const CH = W * depth;                 // one full journey, in this layer's units
+    const pts = profile(-240, w + 240, 34, (x) => {
+      const t = x / CH;
+      /* low hills along the coast and the basin; a real range at the pass */
+      const env = 0.3 + smooth(0.34, 0.60, t) * 0.9 - smooth(0.76, 0.94, t) * 1.0;
       let y = base;
-      y -= Math.abs(Math.sin(x * 0.0016 + seed)) * amp;
-      y -= Math.abs(Math.sin(x * 0.0041 + seed * 0.7)) * amp * 0.42;
-      y += n2(rr) * 5;
-      /* mountains grow through the pass chapter, flatten for the city */
-      y -= smooth(0.42, 0.62, t) * amp * 0.75;
-      y += smooth(0.78, 0.94, t) * amp * 0.9;
+      y -= ridged(n, x * freq, 5) * amp * Math.max(0.16, env);
+      y -= soft(nb, x * freq * 0.31, 3) * amp * 0.3 * Math.max(0.2, env);
       return y;
     });
-    return `<path d="${polyDown(pts)}" fill="var(${cls})" opacity="${op}"/>`;
+    let out = `<path d="${fillDown(pts, H + 60)}" fill="url(#${grad})" opacity="${op}"/>`;
+    out += `<path d="${fillDown(pts, H + 60)}" fill="url(#far-rim)"/>`;
+    for (const d of shadowFaces(pts, 70, H + 60)) out += `<path d="${d}" fill="#000" opacity=".13"/>`;
+    const wob = (x) => soft(nb, x * 0.006, 2) * 46 - 23;
+    for (const d of snowFields(pts, snowY, wob)) out += `<path d="${d}" fill="url(#far-snow)"/>`;
+    out += `<path d="${fillDown(pts, H + 60)}" fill="url(#far-deep)"/>`;
+    return out;
   };
-  s += range(150, HORIZON + 6, 3, '--far-a', '.9');
-  s += range(96, HORIZON + 54, 11, '--far-b', '1');
+  s += range(3, 178, HORIZON + 14, 0.0021, 'far-rockA', HORIZON - 96, '.92');
+  s += range(11, 108, HORIZON + 66, 0.0034, 'far-rockB', HORIZON - 40, '1');
 
-  /* distant sea for the coast chapter */
-  const seaEnd = SPAN * 0.245 * depth + 1400;
-  s += `<rect x="-200" y="${HORIZON + 40}" width="${seaEnd}" height="${H}" fill="var(--sea,#1B6D5C)" opacity=".55"/>`;
-  for (let i = 0; i < 90; i++) {
-    const x = -180 + r() * (seaEnd + 120), y = HORIZON + 58 + r() * 190;
-    s += `<rect x="${p2(x)}" y="${p2(y)}" width="${p2(18 + r() * 46)}" height="2" rx="1" fill="var(--sea-glint,#7FE0C8)" opacity="${(0.1 + r() * 0.3).toFixed(2)}"/>`;
-  }
+  /* No chapter content lives out here. This layer pans seven times
+     slower than the road, so anything chapter-specific placed on it
+     stays in frame for two thirds of the journey — the sea and the
+     city belong on the mid layer, where one chapter is one frame. */
 
-  /* Noctis skyline, far towers */
-  const cityX = SPAN * 0.865 * depth + 900;
-  for (let i = 0; i < 46; i++) {
-    const bw = 26 + r() * 62;
-    const bx = cityX + i * 46 + r() * 14;
-    const bh = 60 + r() * 240;
-    s += `<rect x="${p2(bx)}" y="${p2(HORIZON + 96 - bh)}" width="${p2(bw)}" height="${p2(bh + 120)}" fill="var(--city-far,#1A0F26)"/>`;
-    if (r() > 0.45) s += `<rect x="${p2(bx + bw / 2 - 1)}" y="${p2(HORIZON + 96 - bh - 26)}" width="2" height="26" fill="var(--city-far,#1A0F26)"/>`;
-  }
-
-  /* birds */
-  for (let i = 0; i < 16; i++) {
-    const bx = 400 + r() * (w - 800), by = 120 + r() * 260, sc = 0.6 + r() * 0.9;
-    s += `<path class="bird" d="M${p2(bx)},${p2(by)} q${p2(9 * sc)},${p2(-7 * sc)} ${p2(18 * sc)},0 q${p2(9 * sc)},${p2(-7 * sc)} ${p2(18 * sc)},0" fill="none" stroke="var(--bird,#3A2049)" stroke-width="${p2(2 * sc)}" stroke-linecap="round" opacity=".7"/>`;
-  }
+  /* aerial perspective: everything far away gets the sky's colour back */
+  s += `<rect x="-240" y="${HORIZON - 60}" width="${w + 480}" height="260" fill="url(#far-air)"/>`;
 
   return svg(w, s, 'far');
 }
@@ -123,60 +153,155 @@ export function farLayer(depth) {
 export function midLayer(depth) {
   const w = Math.ceil(SPAN * depth + 3000);
   const r = rng(4402);
-  const T = (t) => t * SPAN * depth + 700; // world-progress → mid-layer x
+  const T = (t) => t * W * depth; // road progress → this layer's own x
   let s = '';
 
   /* rolling base hills the whole way */
-  const pts = ridgePts(-200, w + 200, 42, (x) => {
-    const t = x / w;
-    let y = HORIZON + 128;
-    y -= Math.abs(Math.sin(x * 0.0027 + 2.1)) * 78;
-    y -= Math.abs(Math.sin(x * 0.0061 + 0.4)) * 36;
+  const nh = noise1(2201);
+  const CH = W * depth;
+  const hills = profile(-240, w + 240, 30, (x) => {
+    const t = x / CH;
+    let y = HORIZON + 132;
+    y -= soft(nh, x * 0.0016, 4) * 96;
+    y -= soft(nh, x * 0.0071, 3) * 30;
     y -= smooth(0.46, 0.70, t) * 150;
     y += smooth(0.76, 0.95, t) * 130;
     return y;
   });
-  s += `<path d="${polyDown(pts)}" fill="var(--mid-a)"/>`;
+  s += `<path d="${fillDown(hills, H + 60)}" fill="url(#mid-midA)"/>`;
+  s += `<path d="${fillDown(hills, H + 60)}" fill="url(#mid-rim)"/>`;
+  for (const d of shadowFaces(hills, 60, H + 60)) s += `<path d="${d}" fill="#000" opacity=".1"/>`;
 
-  /* COAST — cliff stacks and a bay */
   const c0 = T(0.0), c1 = T(0.235);
-  for (let x = c0 - 300; x < c1; x += 250 + r() * 160) {
-    const h = 90 + r() * 110, wd = 220 + r() * 200;
-    const b = HORIZON + 152;
-    s += `<path d="M${p2(x)},${p2(b)} L${p2(x + wd * 0.10)},${p2(b - h * 0.72)} `
-      + `Q${p2(x + wd * 0.22)},${p2(b - h)} ${p2(x + wd * 0.40)},${p2(b - h * 0.94)} `
-      + `L${p2(x + wd * 0.78)},${p2(b - h * 0.66)} L${p2(x + wd * 0.92)},${p2(b - h * 0.30)} `
-      + `L${p2(x + wd)},${p2(b)} Z" fill="var(--mid-b)"/>`;
-  }
-  s += `<rect x="${p2(c0 - 400)}" y="${p2(HORIZON + 148)}" width="${p2(c1 - c0 + 500)}" height="${H}" fill="var(--sea-mid,#155448)" opacity=".8"/>`;
 
-  /* BASIN — long ochre dunes */
-  const d0 = T(0.245), d1 = T(0.50);
+  /* ── the Atlantic ──
+     Water does not end on a ruled line. The sea is bounded below by a
+     shoreline that wanders and recedes as the coast gives out, with wet
+     sand and a foam edge where it meets the land. ── */
+  const nsh = noise1(9090);
+  const shoreY = (x) => {
+    const u = (x - c0) / Math.max(1, c1 - c0);
+    return HORIZON + 330
+      - smooth(0.50, 1.02, u) * 256          // the water pulls back into the basin
+      + soft(nsh, x * 0.0035, 3) * 40 - 20;  // and wanders while it does
+  };
+  const sx0 = c0 - 700, sx1 = c1 + 260;
+  const shore = profile(sx0, sx1, 16, shoreY);
+
+  /* water */
+  let seaD = `M${p2(sx0)},${p2(HORIZON + 74)}L${p2(sx1)},${p2(HORIZON + 74)}`;
+  for (let i = shore.length - 1; i >= 0; i--) seaD += `L${p2(shore[i][0])},${p2(shore[i][1])}`;
+  s += `<path d="${seaD}Z" fill="url(#mid-sea)"/>`;
+
+  /* chop, shortening with distance and stopping at the water's edge */
+  const nw = noise1(4321);
+  for (let i = 0; i < 240; i++) {
+    const wx = sx0 + r() * (sx1 - sx0);
+    const edge = shoreY(wx);
+    const span = edge - (HORIZON + 84);
+    if (span < 24) continue;
+    const wy = HORIZON + 84 + Math.pow(r(), 1.7) * (span - 14);
+    const near = (wy - HORIZON - 84) / span;
+    const len = 5 + near * 52 + soft(nw, i * 2.7, 2) * 22;
+    s += `<rect x="${p2(wx)}" y="${p2(wy)}" width="${p2(len)}" height="${p2(1 + near * 1.5)}" rx=".7" `
+      + `fill="var(--sea-glint,#7FE0C8)" opacity="${(0.06 + soft(nw, i * 1.3, 2) * 0.3).toFixed(2)}"/>`;
+  }
+
+  /* wet sand, then the foam line itself */
+  let wetD = `M${p2(shore[0][0])},${p2(shore[0][1])}`;
+  for (let i = 1; i < shore.length; i++) wetD += `L${p2(shore[i][0])},${p2(shore[i][1])}`;
+  for (let i = shore.length - 1; i >= 0; i--) {
+    wetD += `L${p2(shore[i][0])},${p2(shore[i][1] + 26 + soft(nsh, shore[i][0] * 0.02, 2) * 14)}`;
+  }
+  s += `<path d="${wetD}Z" fill="var(--sea-mid,#155448)" opacity=".38"/>`;
+  let foam = `M${p2(shore[0][0])},${p2(shore[0][1])}`;
+  for (let i = 1; i < shore.length; i++) foam += `L${p2(shore[i][0])},${p2(shore[i][1])}`;
+  s += `<path d="${foam}" fill="none" stroke="var(--sea-glint,#7FE0C8)" stroke-width="2.2" opacity=".42"/>`;
+
+  /* COAST — eroded cliff stacks and a bay */
+  const nc = noise1(88);
+  const cliff = profile(c0 - 400, c1 + 200, 22, (x) => {
+    const u = (x - c0) / Math.max(1, c1 - c0);
+    let y = HORIZON + 158;
+    y -= ridged(nc, x * 0.0058, 4) * 132;
+    y -= soft(nc, x * 0.0017, 2) * 40;
+    y += smooth(0.86, 1.06, u) * 150;      // the cliffs die away into the basin
+    return y;
+  });
+  s += `<path d="${fillDown(cliff, H + 60)}" fill="url(#mid-midA)"/>`;
+  for (const d of shadowFaces(cliff, 96, H + 60)) s += `<path d="${d}" fill="#000" opacity=".2"/>`;
+  s += `<path d="${fillDown(cliff, H + 60)}" fill="url(#mid-deep)"/>`;
+
+  /* BASIN — long wind-carved dunes, lit crest and shadow slip-face */
+  const d0 = T(0.245), d1 = T(0.52);
   for (let k = 0; k < 3; k++) {
-    const dp = ridgePts(d0 - 400, d1 + 300, 40, (x) => {
-      const u = (x - d0) / (d1 - d0);
-      return HORIZON + 150 + k * 42
-        - Math.abs(Math.sin(x * 0.0021 + k * 1.7)) * (92 - k * 20)
-        - Math.sin(u * Math.PI) * 26;
+    const nd = noise1(310 + k * 77);
+    const dp = profile(d0 - 500, d1 + 300, 26, (x) => {
+      const u = (x - d0) / Math.max(1, d1 - d0);
+      return HORIZON + 152 + k * 44
+        - soft(nd, x * 0.0014, 3) * (104 - k * 22)
+        - soft(nd, x * 0.0062, 2) * 22
+        - Math.sin(Math.max(0, Math.min(1, u)) * Math.PI) * 26;
     });
-    s += `<path d="${polyDown(dp)}" fill="var(--dune-${k + 1},#8A4433)" opacity="${1 - k * 0.14}"/>`;
+    s += `<path d="${fillDown(dp, H + 60)}" fill="var(--dune-${k + 1},#8A4433)" opacity="${1 - k * 0.1}"/>`;
+    s += `<path d="${fillDown(dp, H + 60)}" fill="url(#mid-dune)"/>`;
+    for (const d of shadowFaces(dp, 62 - k * 12, H + 60)) s += `<path d="${d}" fill="#000" opacity=".22"/>`;
+    /* the sunlit crest line */
+    let crest = `M${p2(dp[0][0])},${p2(dp[0][1])}`;
+    for (let i = 1; i < dp.length; i++) crest += `L${p2(dp[i][0])},${p2(dp[i][1])}`;
+    s += `<path d="${crest}" fill="none" stroke="#FFFFFF" stroke-width="1.8" opacity="${(0.24 - k * 0.05).toFixed(2)}"/>`;
   }
 
-  /* PASS — layered peaks + pine slopes */
-  const p0 = T(0.50), p1 = T(0.80);
-  for (let x = p0 - 200; x < p1; x += 260 + r() * 160) {
-    const h = 200 + r() * 250, wd = 260 + r() * 220;
-    const peakY = HORIZON + 120 - h;
-    s += `<path d="M${p2(x)},${p2(HORIZON + 160)} L${p2(x + wd * 0.5)},${p2(peakY)} L${p2(x + wd)},${p2(HORIZON + 160)} Z" fill="var(--mid-b)"/>`;
-    s += `<path d="M${p2(x + wd * 0.5)},${p2(peakY)} L${p2(x + wd * 0.31)},${p2(peakY + h * 0.3)} L${p2(x + wd * 0.42)},${p2(peakY + h * 0.24)} L${p2(x + wd * 0.5)},${p2(peakY + h * 0.34)} L${p2(x + wd * 0.6)},${p2(peakY + h * 0.22)} L${p2(x + wd * 0.7)},${p2(peakY + h * 0.3)} Z" fill="var(--snow,#CFC3D6)" opacity=".8"/>`;
-  }
-  for (let x = p0; x < p1 + 200; x += 26 + r() * 22) {
-    const th = 34 + r() * 38, ty = HORIZON + 168 + r() * 40;
-    s += pine(x, ty, th, 'var(--pine,#12211F)');
+  /* PASS — a real range: ridged rock, snow above the line, a tree line below it */
+  const p0 = T(0.48), p1 = T(0.86);
+  const np = noise1(6120), nq = noise1(6121), nr = noise1(6122);
+  const passEnv = (x) => {
+    const u = (x - p0) / Math.max(1, p1 - p0);
+    return smooth(-0.10, 0.22, u) * (1 - smooth(0.80, 1.08, u));
+  };
+
+  /* the high range, snow-capped */
+  const peaks = profile(p0 - 500, p1 + 300, 15, (x) => {
+    const env = passEnv(x);
+    let y = HORIZON + 176;
+    y -= ridged(np, x * 0.0021, 6) * 700 * env;
+    y -= ridged(nq, x * 0.0085, 3) * 96 * env;
+    return y;
+  });
+  s += `<path d="${fillDown(peaks, H + 60)}" fill="url(#mid-rockA)"/>`;
+  s += `<path d="${fillDown(peaks, H + 60)}" fill="url(#mid-rim)"/>`;
+  for (const d of shadowFaces(peaks, 170, H + 60)) s += `<path d="${d}" fill="#000" opacity=".3"/>`;
+  const wob = (x) => soft(nq, x * 0.013, 3) * 96 - 40 + soft(np, x * 0.052, 2) * 30;
+  for (const d of snowFields(peaks, HORIZON - 268, wob)) s += `<path d="${d}" fill="url(#mid-snow)"/>`;
+  s += `<path d="${fillDown(peaks, H + 60)}" fill="url(#mid-deep)"/>`;
+
+  /* a nearer, darker ridge in front of it — depth needs two planes */
+  const fore = profile(p0 - 500, p1 + 300, 15, (x) => {
+    const env = passEnv(x);
+    return HORIZON + 208 - ridged(nr, x * 0.0038, 5) * 340 * env;
+  });
+  s += `<path d="${fillDown(fore, H + 60)}" fill="url(#mid-rockB)"/>`;
+  for (const d of shadowFaces(fore, 120, H + 60)) s += `<path d="${d}" fill="#000" opacity=".24"/>`;
+  s += `<path d="${fillDown(fore, H + 60)}" fill="url(#mid-deep)"/>`;
+
+  /* the tree line: dense low down, thinning out as the ground rises */
+  for (let i = 0; i < fore.length; i += 2) {
+    const [x, y] = fore[i];
+    if (x < p0 - 200 || x > p1 + 200) continue;
+    const alt = (HORIZON + 208 - y) / 340;             // 0 at the valley, 1 at the crest
+    const density = Math.max(0, 1 - alt * 1.55);
+    if (soft(nq, x * 0.09, 2) > density) continue;
+    const th = (26 + soft(np, x * 0.21, 2) * 44) * (0.55 + density * 0.65);
+    s += pine(x, y + 12 + soft(np, x * 0.05, 2) * 26, th, 'var(--pine,#12211F)');
   }
 
-  /* CITY — mid-distance blocks with lit windows */
+  /* CITY — a far row for depth, then the blocks you actually arrive at */
   const y0 = T(0.845);
+  for (let i = 0; i < 34; i++) {
+    const bw = 30 + r() * 58, bx = y0 - 120 + i * 62 + r() * 18, bh = 70 + r() * 250;
+    s += `<rect x="${p2(bx)}" y="${p2(HORIZON + 150 - bh)}" width="${p2(bw)}" height="${p2(bh + 220)}" fill="var(--city-far,#1A0F26)"/>`;
+    if (r() > 0.5) s += `<rect x="${p2(bx + bw / 2 - 1)}" y="${p2(HORIZON + 150 - bh - 24)}" width="2" height="24" fill="var(--city-far,#1A0F26)"/>`;
+  }
   for (let i = 0; i < 42; i++) {
     const bw = 44 + r() * 90, bx = y0 + i * 78 + r() * 24, bh = 90 + r() * 300;
     const by = HORIZON + 170 - bh;
@@ -188,6 +313,9 @@ export function midLayer(depth) {
     }
   }
 
+  /* aerial perspective again, weaker — this layer is nearer */
+  s += `<rect x="-240" y="${HORIZON - 40}" width="${w + 480}" height="165" fill="url(#mid-air)" opacity=".2"/>`;
+
   return svg(w, s, 'mid');
 }
 
@@ -197,64 +325,28 @@ export function roadLayer() {
   let s = '';
 
   /* ground body under the road */
-  const gp = ridgePts(-200, W + 200, 40, (x) => roadY(x) + ROAD_W / 2 - 4);
-  s += `<path d="${polyDown(gp)}" fill="var(--ground)"/>`;
+  const gp = profile(-200, W + 200, 40, (x) => roadY(x) + ROAD_W / 2 - 4);
+  s += `<path d="${fillDown(gp, H + 40)}" fill="var(--ground)"/>`;
+  s += `<path d="${fillDown(gp, H + 40)}" fill="url(#road-deep)"/>`;
 
-  /* verge highlight */
-  s += `<path d="${ROAD_D}" fill="none" stroke="var(--verge,#2C1738)" stroke-width="${ROAD_W + 16}" stroke-linecap="round"/>`;
-  /* tarmac */
+  /* ── the road: a band of tarmac and one dashed line. Edge lines,
+     verge strokes and a sheen on top of that read as noise at this
+     scale, so they are gone. ── */
   s += `<path d="${ROAD_D}" fill="none" stroke="var(--tarmac)" stroke-width="${ROAD_W}" stroke-linecap="round"/>`;
-  /* centre line */
-  s += `<path id="road-dash" d="${ROAD_D}" fill="none" stroke="var(--dash,#EFAE43)" stroke-width="3.4" stroke-dasharray="34 40" opacity=".8"/>`;
-  /* edge lines */
-  s += `<path d="${ROAD_D}" fill="none" stroke="var(--edge,#F4EEE3)" stroke-width="1.6" opacity=".22" transform="translate(0,${-ROAD_W / 2 + 3})"/>`;
-  s += `<path d="${ROAD_D}" fill="none" stroke="var(--edge,#F4EEE3)" stroke-width="1.6" opacity=".22" transform="translate(0,${ROAD_W / 2 - 3})"/>`;
+  s += `<path id="road-dash" d="${ROAD_D}" fill="none" stroke="var(--dash,#EFAE43)" stroke-width="3" stroke-dasharray="30 44" opacity=".55"/>`;
 
-  /* ── roadside props, chosen by chapter ── */
-  for (let x = 220; x < W - 200; x += 118 + r() * 92) {
+  /* ── roadside: one kind of thing per chapter, sparsely, large enough to read ── */
+  for (let x = 260; x < W - 200; x += 300 + r() * 260) {
     const t = x / W;
-    const y = roadY(x) + ROAD_W / 2 + 4;
-    const side = r() > 0.5 ? 1 : -1;
-    const yy = side > 0 ? y + 6 : roadY(x) - ROAD_W / 2 - 2;
-
-    if (t < 0.235) {
-      /* coast: palms, railings, rocks */
-      if (r() > 0.55) s += palm(x, yy, 62 + r() * 46);
-      else if (r() > 0.4) s += `<path d="M${p2(x)},${p2(yy)} q${p2(16)},${p2(-14 - r() * 12)} ${p2(34)},0 Z" fill="var(--rock,#241432)"/>`;
-      else s += railing(x, yy, 96);
-    } else if (t < 0.505) {
-      /* basin: cacti, boulders, heat posts */
-      if (r() > 0.5) s += cactus(x, yy, 44 + r() * 40);
-      else s += `<ellipse cx="${p2(x)}" cy="${p2(yy)}" rx="${p2(14 + r() * 22)}" ry="${p2(7 + r() * 9)}" fill="var(--rock,#3A1B22)"/>`;
-    } else if (t < 0.80) {
-      /* pass: pines and guard posts */
-      s += pine(x, yy, 58 + r() * 54, 'var(--pine,#12211F)');
-      if (r() > 0.7) s += railing(x + 40, yy, 70);
-    } else {
-      /* city approach: streetlights and low walls */
-      if (r() > 0.42) s += lamp(x, roadY(x) - ROAD_W / 2, side);
-      else s += `<rect x="${p2(x)}" y="${p2(yy - 16)}" width="${p2(50 + r() * 60)}" height="16" fill="var(--rock,#1A0F26)"/>`;
-    }
-  }
-
-  /* telegraph poles the whole way */
-  for (let x = 300; x < W; x += 620) {
     const y = roadY(x) - ROAD_W / 2;
-    s += `<g opacity=".7"><rect x="${p2(x)}" y="${p2(y - 150)}" width="4" height="150" fill="var(--pole,#241432)"/>`
-      + `<rect x="${p2(x - 22)}" y="${p2(y - 148)}" width="48" height="3.4" fill="var(--pole,#241432)"/></g>`;
-    if (x + 620 < W) {
-      const y2 = roadY(x + 620) - ROAD_W / 2;
-      s += `<path d="M${p2(x + 2)},${p2(y - 144)} Q${p2(x + 312)},${p2((y + y2) / 2 - 108)} ${p2(x + 622)},${p2(y2 - 144)}" fill="none" stroke="var(--pole,#241432)" stroke-width="1.6" opacity=".55"/>`;
+    if (t > 0.50 && t < 0.84) {
+      /* the pass is the only chapter with roadside planting */
+      s += pine(x, y + 8, 74 + r() * 62, 'var(--pine,#12211F)');
+    } else if (t >= 0.86) {
+      /* and the city approach is the only one with lamps */
+      s += lamp(x, y, 1);
     }
   }
-
-  /* km markers at each chapter head */
-  [[0.02, '000'], [0.25, '240'], [0.505, '610'], [0.79, '980']].forEach(([t, km]) => {
-    const x = t * W, y = roadY(x) - ROAD_W / 2;
-    s += `<g><rect x="${p2(x)}" y="${p2(y - 74)}" width="3.4" height="74" fill="var(--sign-post,#4E2E60)"/>`
-      + `<rect x="${p2(x - 26)}" y="${p2(y - 106)}" width="60" height="34" rx="3" fill="var(--sign,#2C1738)" stroke="var(--patina)" stroke-width="1.6"/>`
-      + `<text x="${p2(x + 4)}" y="${p2(y - 83)}" font-family="Space Mono, monospace" font-size="19" fill="var(--patina-2)" text-anchor="middle">${km}</text></g>`;
-  });
 
   /* the bridge on the pass */
   {
@@ -270,7 +362,7 @@ export function roadLayer() {
   }
 
   /* the coach */
-  s += bus();
+  s += coach('bus');
 
   return svg(W, s, 'road');
 }
@@ -280,6 +372,7 @@ export function nearLayer(depth) {
   const w = Math.ceil(SPAN * depth + 3400);
   const r = rng(2029);
   let s = '';
+  s += `<rect x="-240" y="${H - 300}" width="${w + 480}" height="340" fill="url(#near-deep)"/>`;
   for (let x = -200; x < w; x += 90 + r() * 190) {
     const k = r();
     const base = H + 10;
@@ -309,108 +402,26 @@ function pine(x, y, h, fill) {
   return `<path d="${d}" fill="${fill}"/>` +
     `<rect x="${p2(x - 2)}" y="${p2(y - 10)}" width="4" height="12" fill="${fill}"/>`;
 }
-function palm(x, y, h) {
-  let s = `<path d="M${p2(x)},${p2(y)} q${p2(-5)},${p2(-h / 2)} ${p2(6)},${p2(-h)}" fill="none" stroke="var(--palm,#2C1738)" stroke-width="5" stroke-linecap="round"/>`;
-  for (let i = 0; i < 6; i++) {
-    const a = -Math.PI + (i / 5) * Math.PI;
-    const fx = x + 6 + Math.cos(a) * h * 0.5, fy = y - h + Math.sin(a) * h * 0.22;
-    s += `<path d="M${p2(x + 6)},${p2(y - h)} Q${p2((x + 6 + fx) / 2)},${p2(fy - 16)} ${p2(fx)},${p2(fy)}" fill="none" stroke="var(--palm,#2C1738)" stroke-width="4" stroke-linecap="round"/>`;
-  }
-  return s;
-}
-function cactus(x, y, h) {
-  return `<g fill="var(--cactus,#1B6D5C)">`
-    + `<rect x="${p2(x - 7)}" y="${p2(y - h)}" width="14" height="${p2(h)}" rx="7"/>`
-    + `<rect x="${p2(x - 26)}" y="${p2(y - h * 0.62)}" width="11" height="${p2(h * 0.36)}" rx="5.5"/>`
-    + `<rect x="${p2(x - 26)}" y="${p2(y - h * 0.62)}" width="24" height="11" rx="5.5"/>`
-    + `<rect x="${p2(x + 15)}" y="${p2(y - h * 0.78)}" width="11" height="${p2(h * 0.44)}" rx="5.5"/>`
-    + `<rect x="${p2(x + 4)}" y="${p2(y - h * 0.44)}" width="22" height="11" rx="5.5"/></g>`;
-}
-function railing(x, y, w) {
-  let s = `<rect x="${p2(x)}" y="${p2(y - 26)}" width="${p2(w)}" height="3.4" fill="var(--rail,#4E2E60)"/>`;
-  for (let i = 0; i <= 3; i++) s += `<rect x="${p2(x + (w / 3) * i)}" y="${p2(y - 26)}" width="3" height="26" fill="var(--rail,#4E2E60)"/>`;
-  return s;
-}
 function lamp(x, y, side) {
   const s2 = side > 0 ? 1 : -1;
   return `<g><rect x="${p2(x)}" y="${p2(y - 168)}" width="4" height="168" fill="var(--pole,#241432)"/>`
     + `<path d="M${p2(x + 2)},${p2(y - 168)} q0,${p2(-26)} ${p2(30 * s2)},${p2(-26)}" fill="none" stroke="var(--pole,#241432)" stroke-width="4"/>`
     + `<ellipse class="lamp-glow" cx="${p2(x + 2 + 30 * s2)}" cy="${p2(y - 190)}" rx="8" ry="4.5" fill="var(--lamp,#EFAE43)"/>`
-    + `<path class="lamp-cone" d="M${p2(x + 2 + 30 * s2 - 7)},${p2(y - 188)} L${p2(x + 2 + 30 * s2 - 62)},${p2(y + 14)} L${p2(x + 2 + 30 * s2 + 62)},${p2(y + 14)} L${p2(x + 2 + 30 * s2 + 7)},${p2(y - 188)} Z" fill="url(#lampGrad)"/></g>`;
-}
-
-/* ════════════ THE COACH ════════════
-   origin (0,0) sits where the tyres meet the tarmac. */
-function bus() {
-  const L = 240, HALF = 120, TOP = -74, BOT = -16;
-  const AX1 = -HALF + 48, AX2 = HALF - 52, WR = 14;
-
-  let win = '';
-  for (let i = 0; i < 8; i++) {
-    const wx = -HALF + 30 + i * 25;
-    win += `<rect x="${wx}" y="${TOP + 10}" width="19" height="25" rx="3" fill="var(--glass-w,#0B1417)" opacity=".9"/>`;
-    win += `<rect class="pax" x="${wx + 4}" y="${TOP + 19}" width="11" height="16" rx="5.5" fill="var(--pax,#4E2E60)" opacity="${i % 3 === 0 ? 0.9 : 0.45}"/>`;
-    win += `<rect class="win-lit" style="--k:${i % 3 === 0 ? 0.45 : 0.85}" x="${wx}" y="${TOP + 10}" width="19" height="25" rx="3" fill="var(--win-lit,#FFD07A)"/>`;
-  }
-
-  return `<g id="bus-pos">
-  <g id="bus-tilt">
-    <ellipse id="bus-shadow" cx="0" cy="4" rx="126" ry="7" fill="#000" opacity=".4"/>
-    <g id="bus-body">
-      <path id="bus-beam" d="M${HALF - 2},${-34} L${HALF + 340},${-104} L${HALF + 340},${26} Z" fill="url(#beamGrad)"/>
-      <!-- shell -->
-      <path d="M${-HALF},${TOP + 6} q0,${-6} 6,${-6} h${L - 44} q38,0 38,34 v${BOT - TOP - 34} q0,4 -4,4 h${-L + 8} q-4,0 -4,-4 Z" fill="var(--bus-body,#F4EEE3)"/>
-      <!-- livery band -->
-      <path d="M${-HALF},${BOT - 16} h${L} v12 q0,4 -4,4 h${-L + 8} q-4,0 -4,-4 Z" fill="var(--bus-band,#38BFA2)"/>
-      <!-- roof rack + luggage -->
-      <rect x="${-HALF + 18}" y="${TOP - 8}" width="${L - 82}" height="8" rx="2.5" fill="var(--bus-roof,#2C1738)"/>
-      <rect x="${-HALF + 26}" y="${TOP - 16}" width="30" height="8" rx="2" fill="var(--bus-roof,#4E2E60)"/>
-      <rect x="${-HALF + 64}" y="${TOP - 14}" width="22" height="6" rx="2" fill="var(--bus-roof,#4E2E60)"/>
-      ${win}
-      <!-- windscreen -->
-      <path d="M${HALF - 42},${TOP + 10} h24 q20,0 20,20 v5 h-44 Z" fill="var(--glass-w,#0B1417)" opacity=".9"/>
-      <!-- door -->
-      <rect x="${-HALF + 8}" y="${TOP + 8}" width="13" height="${BOT - TOP - 8}" rx="2.5" fill="var(--bus-door,#2C1738)" opacity=".5"/>
-      <!-- destination board -->
-      <rect x="${HALF - 58}" y="${TOP + 1}" width="46" height="9" rx="1.5" fill="#0B0410"/>
-      <text x="${HALF - 35}" y="${TOP + 8.2}" font-family="Space Mono, monospace" font-size="6.6" letter-spacing=".6" fill="var(--ochre)" text-anchor="middle">NOCTIS</text>
-      <!-- wordmark -->
-      <text x="${-HALF + 36}" y="${BOT - 5}" font-family="Archivo, sans-serif" font-weight="800" font-size="11" letter-spacing="2.4" fill="var(--void)">TRAVELLER</text>
-      <!-- lamps -->
-      <rect id="bus-head" x="${HALF - 6}" y="${BOT - 30}" width="7" height="8" rx="2" fill="var(--ochre-2,#FFD07A)"/>
-      <rect id="bus-tail" x="${-HALF - 1}" y="${BOT - 30}" width="5" height="7" rx="1.6" fill="#C96B4E"/>
-      <!-- wheel arches -->
-      <circle cx="${AX1}" cy="${-WR}" r="${WR + 4}" fill="var(--bus-arch,#1F1028)"/>
-      <circle cx="${AX2}" cy="${-WR}" r="${WR + 4}" fill="var(--bus-arch,#1F1028)"/>
-    </g>
-    ${wheel(AX1, -WR, WR)}
-    ${wheel(AX2, -WR, WR)}
-  </g>
-</g>`;
-}
-
-function wheel(cx, cy, r) {
-  return `<g class="wheel">
-    <circle cx="${cx}" cy="${cy}" r="${r}" fill="#0B0410"/>
-    <circle cx="${cx}" cy="${cy}" r="${r * 0.46}" fill="var(--bus-rim,#AC98B8)"/>
-    <g stroke="#0B0410" stroke-width="2.4" stroke-linecap="round">
-      <line x1="${cx - r * 0.34}" y1="${cy}" x2="${cx + r * 0.34}" y2="${cy}"/>
-      <line x1="${cx}" y1="${cy - r * 0.34}" x2="${cx}" y2="${cy + r * 0.34}"/>
-    </g>
-  </g>`;
+    + `<ellipse class="lamp-cone" cx="${p2(x + 2 + 30 * s2)}" cy="${p2(y + 6)}" rx="70" ry="12" fill="url(#lampGrad)"/></g>`;
 }
 
 /* ════════════ svg shell ════════════ */
 function svg(w, inner, name) {
-  const defs = name === 'road' ? `<defs>
-    <linearGradient id="beamGrad" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#FFD07A" stop-opacity=".6"/>
-      <stop offset="100%" stop-color="#FFD07A" stop-opacity="0"/>
-    </linearGradient>
+  const extra = name === 'road' ? `
     <linearGradient id="lampGrad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#FFD07A" stop-opacity=".55"/>
-      <stop offset="100%" stop-color="#FFD07A" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#E5AC81" stop-opacity=".55"/>
+      <stop offset="100%" stop-color="#E5AC81" stop-opacity="0"/>
     </linearGradient>
-  </defs>` : '';
-  return `<svg viewBox="0 0 ${w} ${H}" preserveAspectRatio="none" data-layer="${name}" data-w="${w}">${defs}${inner}</svg>`;
+    <linearGradient id="road-sheen" gradientUnits="userSpaceOnUse" x1="0" y1="560" x2="0" y2="1000">
+      <stop offset="0" style="stop-color:var(--s-c)" stop-opacity=".16"/>
+      <stop offset="1" style="stop-color:var(--s-b)" stop-opacity=".05"/>
+    </linearGradient>
+    ${coachDefs('bus')}` : '';
+  return `<svg viewBox="0 0 ${w} ${H}" preserveAspectRatio="none" data-layer="${name}" data-w="${w}">`
+    + `<defs>${lightDefs(name)}${extra}</defs>${inner}</svg>`;
 }

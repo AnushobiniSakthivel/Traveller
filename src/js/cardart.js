@@ -1,174 +1,218 @@
 /* ══════════════════════════════════════════════════════════════
-   CARD ART — six small procedural scenes drawn with the same
-   vocabulary as the journey world, so the routes rail and the
-   cinematic sequence read as one place.
+   CARD ART — six small landscapes, built the same way the world
+   is: ridged fractal noise for the silhouettes, aerial perspective
+   for the depth, one light source for everything.
+
+   Deliberately no motifs — no triangle peaks, no snow caps, no
+   little drawn coach. What sells a place is the air between you
+   and it, so each layer is only a silhouette, a gradient and the
+   haze that sits in front of it.
    ══════════════════════════════════════════════════════════════ */
+import { noise1, soft, ridged, profile, fillDown, p2, rng } from './terrain.js';
+
 const VW = 420, VH = 280;
 
-function rng(seed) {
-  let a = seed >>> 0;
-  return () => { a += 0x6D2B79F5; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+/* ── one ridge: a noise profile, filled with a vertical light ramp,
+      then veiled by the air in front of it ── */
+function ridge(id, i, { seed, y, amp, rough, freq = 1, top, bot, haze, hazeA, step = 5 }) {
+  const n = noise1(seed);
+  /* the base frequency is what decides whether a card reads as a
+     landscape or as a horizon line: too low and every ridge is flat. */
+  const fn = rough
+    ? (x) => y - ridged(n, x * 0.0095 * freq + seed * 0.01, 5) * amp
+    : (x) => y - soft(n, x * 0.0072 * freq + seed * 0.01, 4) * amp;
+  const pts = profile(-10, VW + 10, step, fn);
+  const g = `lg${id}-${i}`;
+  return {
+    def: `<linearGradient id="${g}" x1="0" y1="${p2(y - amp)}" x2="0" y2="${VH}" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bot}"/></linearGradient>`,
+    body: `<path d="${fillDown(pts, VH)}" fill="url(#${g})"/>`
+      /* the haze is what makes distance legible */
+      + (hazeA ? `<path d="${fillDown(pts, VH)}" fill="${haze}" opacity="${hazeA}"/>` : '')
+  };
 }
-const p2 = (n) => Math.round(n * 10) / 10;
 
-function ridge(y0, amp, freq, phase, fill, op = 1) {
-  let d = `M0,${VH}`;
-  for (let x = 0; x <= VW; x += 10) {
-    const y = y0 - Math.abs(Math.sin(x * freq + phase)) * amp - Math.sin(x * freq * 2.7 + phase) * amp * 0.18;
-    d += `L${x},${p2(y)}`;
+/* a still water plane. The shoreline is a haze, not a drawn line:
+   a hard 1px edge is the single fastest way to look like a sticker. */
+function water(id, y, near, far, glint) {
+  return {
+    def: `<linearGradient id="wt${id}" x1="0" y1="${y}" x2="0" y2="${VH}" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="${far}"/><stop offset="1" stop-color="${near}"/></linearGradient>
+    <linearGradient id="wg${id}" x1="0" y1="${y - 10}" x2="0" y2="${y + 26}" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="${glint}" stop-opacity=".22"/>
+      <stop offset="1" stop-color="${glint}" stop-opacity="0"/></linearGradient>`,
+    body: `<rect x="0" y="${y}" width="${VW}" height="${VH - y}" fill="url(#wt${id})"/>`
+      + `<rect x="0" y="${y - 10}" width="${VW}" height="36" fill="url(#wg${id})"/>`
+  };
+}
+
+/* the light itself: a disc with two falloffs, never a hard circle */
+function light(id, x, y, r, core, glow) {
+  return {
+    def: `<radialGradient id="sn${id}"><stop offset="0" stop-color="${core}" stop-opacity=".55"/>
+      <stop offset=".22" stop-color="${core}" stop-opacity=".26"/>
+      <stop offset=".6" stop-color="${glow}" stop-opacity=".1"/>
+      <stop offset="1" stop-color="${glow}" stop-opacity="0"/></radialGradient>`,
+    body: `<circle cx="${x}" cy="${y}" r="${r * 3.4}" fill="url(#sn${id})"/>`
+      + `<circle cx="${x}" cy="${y}" r="${r}" fill="${core}" opacity=".82"/>`
+  };
+}
+
+/* the road, read as a line running away from you rather than a band */
+function road(y, tilt, tarmac, edge) {
+  const y0 = y + tilt, y1 = y - tilt;
+  return `<path d="M-12,${y0 + 16} L${VW + 12},${y1 + 10} L${VW + 12},${y1 - 9} L-12,${y0 - 13} Z" fill="${tarmac}"/>`
+    + `<path d="M-12,${y0 - 13} L${VW + 12},${y1 - 9}" stroke="${edge}" stroke-width="1" opacity=".42" fill="none"/>`
+    + `<path d="M-12,${y0 + 2} L${VW + 12},${y1 + 1}" stroke="${edge}" stroke-width="1.4"
+         stroke-dasharray="16 22" opacity=".5" fill="none"/>`;
+}
+
+/* a city is a field of light on the floor of a valley, not windows */
+function glowfield(id, seed, y, spread, tint) {
+  const r = rng(seed);
+  let s = `<rect x="0" y="${y - 26}" width="${VW}" height="${spread + 26}" fill="url(#cg${id})" opacity=".55"/>`;
+  for (let i = 0; i < 90; i++) {
+    const x = r() * VW, yy = y + r() * spread;
+    s += `<rect x="${p2(x)}" y="${p2(yy)}" width="${(0.8 + r() * 1.5).toFixed(1)}" height="1" fill="${tint}" opacity="${(0.25 + r() * 0.6).toFixed(2)}"/>`;
   }
-  d += `L${VW},${VH}Z`;
-  return `<path d="${d}" fill="${fill}" opacity="${op}"/>`;
+  return {
+    def: `<linearGradient id="cg${id}" x1="0" y1="${y - 26}" x2="0" y2="${y + spread}" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="${tint}" stop-opacity="0"/><stop offset=".45" stop-color="${tint}" stop-opacity=".22"/>
+      <stop offset="1" stop-color="${tint}" stop-opacity="0"/></linearGradient>`,
+    body: s
+  };
 }
-function peak(x, w, h, base, fill, snow) {
-  let s = `<path d="M${p2(x)},${base} L${p2(x + w / 2)},${p2(base - h)} L${p2(x + w)},${base} Z" fill="${fill}"/>`;
-  if (snow) s += `<path d="M${p2(x + w / 2)},${p2(base - h)} L${p2(x + w * 0.36)},${p2(base - h * 0.68)} L${p2(x + w * 0.44)},${p2(base - h * 0.74)} L${p2(x + w / 2)},${p2(base - h * 0.62)} L${p2(x + w * 0.58)},${p2(base - h * 0.76)} L${p2(x + w * 0.64)},${p2(base - h * 0.68)} Z" fill="${snow}"/>`;
-  return s;
-}
-function pine(x, y, h, fill) {
-  const w = h * 0.44;
-  let d = `M${p2(x)},${p2(y)}`;
-  for (let i = 0; i < 3; i++) {
-    const yy = y - (h / 3) * i, ww = w * (1 - i * 0.24);
-    d += `L${p2(x - ww / 2)},${p2(yy)} L${p2(x)},${p2(yy - h / 2.1)} L${p2(x + ww / 2)},${p2(yy)} `;
-  }
-  return `<path d="${d}L${p2(x)},${p2(y - h)}Z" fill="${fill}"/>`;
-}
-function coach(x, y, sc, body, band) {
-  return `<g transform="translate(${x},${y}) scale(${sc})">
-    <path d="M-30,-16 h52 q8,0 8,8 v8 h-60 Z" fill="${body}"/>
-    <rect x="-30" y="-6" width="60" height="6" fill="${band}"/>
-    <g fill="#0B0410" opacity=".75">
-      <rect x="-26" y="-13" width="7" height="6" rx="1"/><rect x="-17" y="-13" width="7" height="6" rx="1"/>
-      <rect x="-8" y="-13" width="7" height="6" rx="1"/><rect x="1" y="-13" width="7" height="6" rx="1"/>
-      <rect x="10" y="-13" width="7" height="6" rx="1"/>
-    </g>
-    <circle cx="-20" cy="0" r="4" fill="#0B0410"/><circle cx="18" cy="0" r="4" fill="#0B0410"/>
-  </g>`;
-}
-function road(y, tilt, tarmac, dash) {
-  return `<path d="M-10,${y + tilt} L${VW + 10},${y - tilt}" stroke="${tarmac}" stroke-width="26" fill="none"/>`
-    + `<path d="M-10,${y + tilt} L${VW + 10},${y - tilt}" stroke="${dash}" stroke-width="2" stroke-dasharray="14 16" opacity=".75" fill="none"/>`;
-}
-function stars(seed, n, maxY) {
+
+function stars(seed, n, maxY, tint) {
   const r = rng(seed); let s = '';
-  for (let i = 0; i < n; i++) s += `<circle cx="${p2(r() * VW)}" cy="${p2(r() * maxY)}" r="${(r() * 1.1 + 0.35).toFixed(2)}" fill="#F4EEE3" opacity="${(0.3 + r() * 0.6).toFixed(2)}"/>`;
+  for (let i = 0; i < n; i++)
+    s += `<circle cx="${p2(r() * VW)}" cy="${p2(r() * maxY)}" r="${(r() * 0.85 + 0.3).toFixed(2)}" fill="${tint}" opacity="${(0.2 + r() * 0.55).toFixed(2)}"/>`;
   return s;
 }
 
-const SCENES = [
-  /* 01 — Kalvari Coast */
-  (id) => `
-    <defs><linearGradient id="g${id}" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#2A1330"/><stop offset="52%" stop-color="#7E3B4B"/><stop offset="100%" stop-color="#E9A24E"/>
-    </linearGradient></defs>
-    <rect width="${VW}" height="${VH}" fill="url(#g${id})"/>
-    <circle cx="300" cy="118" r="30" fill="#FFD07A" opacity=".92"/>
-    <circle cx="300" cy="118" r="52" fill="#FFD07A" opacity=".14"/>
-    ${ridge(158, 26, 0.017, 1.4, '#4B2242', 0.8)}
-    <rect x="0" y="164" width="${VW}" height="${VH - 164}" fill="#1B6D5C" opacity=".75"/>
-    ${[...Array(22)].map((_, i) => `<rect x="${(i * 37) % VW}" y="${172 + (i * 13) % 62}" width="${16 + (i % 4) * 8}" height="1.6" rx="1" fill="#7FE0C8" opacity=".35"/>`).join('')}
-    <path d="M0,196 L96,166 L150,198 Z" fill="#2C1738"/>
-    <path d="M330,192 L392,158 L${VW},192 Z" fill="#2C1738"/>
-    <path d="M-4,206 C90,198 150,214 250,206 S380,196 ${VW + 4},202 L${VW + 4},${VH} L-4,${VH} Z" fill="#33192E"/>
-    ${road(238, 10, '#241432', '#EFAE43')}
-    ${coach(140, 234, 1.05, '#F4EEE3', '#38BFA2')}
-    <path d="M60,74 q7,-6 14,0 q7,-6 14,0" fill="none" stroke="#3A2049" stroke-width="1.8" stroke-linecap="round"/>
-    <path d="M104,52 q6,-5 12,0 q6,-5 12,0" fill="none" stroke="#3A2049" stroke-width="1.6" stroke-linecap="round"/>`,
-
-  /* 02 — Amber Basin */
-  (id) => `
-    <defs><linearGradient id="g${id}" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#2E6E86"/><stop offset="48%" stop-color="#9FC9BE"/><stop offset="100%" stop-color="#F0CE96"/>
-    </linearGradient></defs>
-    <rect width="${VW}" height="${VH}" fill="url(#g${id})"/>
-    <circle cx="322" cy="72" r="26" fill="#FFF0C9"/><circle cx="322" cy="72" r="46" fill="#FFF0C9" opacity=".22"/>
-    ${ridge(150, 22, 0.011, 0.3, '#8A6E72', 0.55)}
-    ${ridge(178, 30, 0.008, 2.2, '#B0703F', 0.9)}
-    ${ridge(206, 24, 0.013, 4.1, '#C9803C')}
-    ${road(240, -10, '#3E2F3C', '#F4EEE3')}
-    ${coach(268, 234, 1.05, '#FFFFFF', '#38BFA2')}
-    <g fill="#1E4A3C">
-      <rect x="52" y="196" width="7" height="26" rx="3.5"/><rect x="42" y="204" width="7" height="14" rx="3.5"/>
-      <rect x="42" y="204" width="16" height="7" rx="3.5"/>
-      <rect x="376" y="206" width="6" height="20" rx="3"/><rect x="386" y="212" width="6" height="12" rx="3"/>
-      <rect x="376" y="212" width="16" height="6" rx="3"/>
-    </g>`,
-
-  /* 03 — Serrat Pass */
-  (id) => `
-    <defs><linearGradient id="g${id}" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#1C0E28"/><stop offset="56%" stop-color="#5E2A44"/><stop offset="100%" stop-color="#C9743A"/>
-    </linearGradient></defs>
-    <rect width="${VW}" height="${VH}" fill="url(#g${id})"/>
-    <circle cx="120" cy="96" r="24" fill="#FFD07A" opacity=".9"/><circle cx="120" cy="96" r="44" fill="#FFD07A" opacity=".15"/>
-    ${peak(180, 190, 150, 214, '#43204A', '#E7CFCF')}
-    ${peak(60, 150, 108, 214, '#31163A', '#CFC3D6')}
-    ${peak(290, 170, 124, 214, '#3A1B44', '#E7CFCF')}
-    ${ridge(216, 14, 0.02, 1.1, '#231129')}
-    ${[...Array(16)].map((_, i) => pine(14 + i * 27, 226 + (i % 3) * 4, 24 + (i % 4) * 9, '#12211F')).join('')}
-    ${road(250, 8, '#2C1738', '#EFAE43')}
-    ${coach(150, 244, 1.05, '#F0DFCE', '#38BFA2')}`,
-
-  /* 04 — Noctis Night Run */
-  (id) => `
-    <defs><linearGradient id="g${id}" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#07040C"/><stop offset="60%" stop-color="#170C24"/><stop offset="100%" stop-color="#2A1740"/>
-    </linearGradient></defs>
-    <rect width="${VW}" height="${VH}" fill="url(#g${id})"/>
-    ${stars(31, 60, 170)}
-    <circle cx="316" cy="60" r="22" fill="#F6F1E6"/><circle cx="316" cy="60" r="40" fill="#F6F1E6" opacity=".14"/>
-    ${(() => { const r = rng(88); let s = ''; for (let i = 0; i < 26; i++) {
-      const w = 14 + r() * 26, x = i * 17 + r() * 6, h = 34 + r() * 96, y = 214 - h;
-      s += `<rect x="${p2(x)}" y="${p2(y)}" width="${p2(w)}" height="${p2(h + 20)}" fill="#120820"/>`;
-      for (let cy = 0; cy < Math.min(6, Math.floor(h / 15)); cy++) for (let cx = 0; cx < Math.max(1, Math.floor(w / 10)); cx++)
-        if (r() > 0.42) s += `<rect x="${p2(x + 3 + cx * 10)}" y="${p2(y + 7 + cy * 15)}" width="4" height="6" fill="#FFD07A" opacity="${(0.3 + r() * 0.6).toFixed(2)}"/>`;
-    } return s; })()}
-    ${road(246, -6, '#1E1128', '#A76F1E')}
-    <path d="M186,238 L300,214 L300,254 Z" fill="#FFD07A" opacity=".16"/>
-    ${coach(160, 242, 1.05, '#C8BCC8', '#1B6D5C')}`,
-
-  /* 05 — Vell Lakes */
-  (id) => `
-    <defs><linearGradient id="g${id}" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#241033"/><stop offset="54%" stop-color="#6E5A88"/><stop offset="100%" stop-color="#C3AEC6"/>
-    </linearGradient>
-    <linearGradient id="l${id}" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#2E6E7E"/><stop offset="100%" stop-color="#132C3A"/>
-    </linearGradient></defs>
-    <rect width="${VW}" height="${VH}" fill="url(#g${id})"/>
-    <circle cx="96" cy="70" r="24" fill="#E9E1F0" opacity=".9"/>
-    ${peak(210, 200, 140, 172, '#3E2A52', '#EDE6F2')}
-    ${peak(90, 160, 96, 172, '#4A3260', '#DCD2E4')}
-    ${ridge(176, 10, 0.02, 0.6, '#241432')}
-    <rect x="0" y="176" width="${VW}" height="60" fill="url(#l${id})"/>
-    ${peak(210, 200, 60, 236, '#2A1C3A', null)}
-    ${[...Array(18)].map((_, i) => `<rect x="${(i * 29) % VW}" y="${184 + (i * 11) % 44}" width="${14 + (i % 3) * 10}" height="1.4" rx="1" fill="#9FD8DE" opacity=".28"/>`).join('')}
-    ${[...Array(10)].map((_, i) => pine(20 + i * 44, 180, 22 + (i % 3) * 8, '#132A26')).join('')}
-    ${road(254, 6, '#2C1738', '#EFAE43')}
-    ${coach(300, 248, 1.05, '#F4EEE3', '#38BFA2')}`,
-
-  /* 06 — The Full Overland */
-  (id) => `
-    <defs><linearGradient id="g${id}" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#150A1E"/><stop offset="46%" stop-color="#3A1D46"/><stop offset="100%" stop-color="#164E48"/>
-    </linearGradient></defs>
-    <rect width="${VW}" height="${VH}" fill="url(#g${id})"/>
-    ${stars(7, 34, 120)}
-    ${ridge(210, 34, 0.009, 0.9, '#221030', 0.9)}
-    ${ridge(238, 22, 0.015, 3.4, '#170B22')}
-    <path id="cardRoute" d="M48,216 C104,216 118,142 176,140 S276,206 322,176 S368,116 376,110"
-          fill="none" stroke="#38BFA2" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="4 7"/>
-    ${[[48, 216, 'KALVARI'], [176, 140, 'AMBER'], [322, 176, 'SERRAT'], [376, 110, 'NOCTIS']]
-      .map(([x, y, n]) => `<circle cx="${x}" cy="${y}" r="4.6" fill="#EFAE43"/>`
-        + `<text x="${x}" y="${y - 12}" font-family="Space Mono, monospace" font-size="8" fill="#F4EEE3" opacity=".8" text-anchor="middle" letter-spacing="1">${n}</text>`).join('')}
-    ${coach(112, 194, 0.9, '#F4EEE3', '#38BFA2')}`
+/* ── the six places. Landscape colours only: basalt, oyster, sage,
+      terracotta and the greys that sit between them. ── */
+const PLACES = [
+  { /* 01 Kalvari Coast — first light off the Atlantic */
+    sky: ['#1A2028', '#4A4A4C', '#9A8272'],
+    sun: { x: 306, y: 132, r: 15, core: '#F2D9BC', glow: '#C98A5E' },
+    sea: { y: 188, far: '#333F45', near: '#1A2024', glint: '#C9C0B4' },
+    ridges: [
+      { seed: 12, y: 176, amp: 44, rough: true, top: '#4C4E4E', bot: '#33383A', haze: '#8E8A84', hazeA: .34 },
+      { seed: 48, y: 196, amp: 26, rough: true, top: '#33383A', bot: '#22262A', haze: '#8E8A84', hazeA: .16 }
+    ],
+    near: { seed: 71, y: 262, amp: 40, rough: false, top: '#191817', bot: '#0D0C0C' },
+    road: { y: 240, tilt: 9, tarmac: '#202020', edge: '#C9A187' }
+  },
+  { /* 02 Amber Basin — high noon, heat lifting off the floor */
+    sky: ['#7E8A90', '#B4B0A4', '#DCC9A8'],
+    sun: { x: 322, y: 104, r: 15, core: '#FFF8E8', glow: '#E5C99A' },
+    ridges: [
+      { seed: 5, y: 162, amp: 40, rough: true, freq: 1.3, top: '#9A948A', bot: '#877D73', haze: '#CFC7B6', hazeA: .52 },
+      { seed: 33, y: 194, amp: 42, rough: false, freq: 1.5, top: '#A8825E', bot: '#8A6A4A', haze: '#CFC7B6', hazeA: .26 },
+      { seed: 91, y: 226, amp: 30, rough: false, freq: 2.1, top: '#B08453', bot: '#8A6238', haze: '#CFC7B6', hazeA: .1 }
+    ],
+    near: { seed: 15, y: 268, amp: 30, rough: false, top: '#5E4632', bot: '#2E241C' },
+    road: { y: 246, tilt: -9, tarmac: '#3A322C', edge: '#E8DCC6' }
+  },
+  { /* 03 Serrat Pass — the minute after the sun leaves the ridge */
+    sky: ['#191B22', '#4C4046', '#A0705A'],
+    sun: { x: 116, y: 108, r: 11, core: '#E8B489', glow: '#8B5A38' },
+    ridges: [
+      { seed: 21, y: 150, amp: 78, rough: true, top: '#5A555A', bot: '#3A363C', haze: '#8A8088', hazeA: .4 },
+      { seed: 64, y: 186, amp: 62, rough: true, top: '#3E3A3E', bot: '#292629', haze: '#8A8088', hazeA: .2 },
+      { seed: 88, y: 218, amp: 42, rough: true, top: '#262326', bot: '#18161A', haze: '#8A8088', hazeA: .08 }
+    ],
+    near: { seed: 40, y: 272, amp: 34, rough: true, top: '#151414', bot: '#0A0A0A' },
+    road: { y: 252, tilt: 7, tarmac: '#1E1D1E', edge: '#C98A5E' }
+  },
+  { /* 04 Noctis Night Run — the valley with its lights still on */
+    sky: ['#07080C', '#111318', '#232029'],
+    stars: 70,
+    moon: { x: 324, y: 62, r: 13, core: '#F2EFE8', glow: '#8A8A92' },
+    city: { seed: 3, y: 206, spread: 30, tint: '#E5AC81' },
+    ridges: [
+      { seed: 9, y: 190, amp: 46, rough: true, top: '#22242C', bot: '#15161B', haze: '#3A3C46', hazeA: .3 },
+      { seed: 57, y: 214, amp: 30, rough: true, top: '#16171C', bot: '#0C0D10', haze: '#3A3C46', hazeA: .12 }
+    ],
+    near: { seed: 26, y: 270, amp: 30, rough: false, top: '#0C0C0F', bot: '#060607' },
+    road: { y: 250, tilt: -6, tarmac: '#151518', edge: '#C98A5E' }
+  },
+  { /* 05 Vell Lakes — cold water, flat light */
+    sky: ['#2A2E33', '#5E6266', '#96968E'],
+    sun: { x: 98, y: 86, r: 12, core: '#E4E2D8', glow: '#9CB7A4' },
+    ridges: [
+      { seed: 17, y: 154, amp: 58, rough: true, top: '#5A6062', bot: '#3E4446', haze: '#9AA09A', hazeA: .42 },
+      { seed: 73, y: 180, amp: 34, rough: true, top: '#3A4040', bot: '#282C2C', haze: '#9AA09A', hazeA: .18 }
+    ],
+    sea: { y: 198, far: '#2A3635', near: '#151C1C', glint: '#C6D8CB' },
+    near: { seed: 51, y: 272, amp: 26, rough: false, top: '#151716', bot: '#0A0B0A' },
+    road: { y: 256, tilt: 6, tarmac: '#1C1E1D', edge: '#9CB7A4' }
+  },
+  { /* 06 The Full Overland — every chapter at once, seen from height */
+    sky: ['#101216', '#2E2C30', '#6E5A4C'],
+    stars: 30,
+    sun: { x: 368, y: 104, r: 12, core: '#E8C6A4', glow: '#8B5A38' },
+    ridges: [
+      { seed: 2, y: 158, amp: 54, rough: true, top: '#4A4848', bot: '#332F2E', haze: '#7E7A76', hazeA: .38 },
+      { seed: 44, y: 188, amp: 46, rough: true, top: '#332F2E', bot: '#211E1D', haze: '#7E7A76', hazeA: .2 },
+      { seed: 86, y: 216, amp: 34, rough: false, top: '#211E1D', bot: '#141312', haze: '#7E7A76', hazeA: .08 }
+    ],
+    near: { seed: 62, y: 274, amp: 28, rough: false, top: '#121110', bot: '#080807' },
+    road: { y: 254, tilt: 5, tarmac: '#1A1918', edge: '#C98A5E' },
+    line: true
+  }
 ];
+
+function build(P, id) {
+  const defs = [];
+  let body = '';
+
+  /* sky */
+  defs.push(`<linearGradient id="sk${id}" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="${P.sky[0]}"/><stop offset="58%" stop-color="${P.sky[1]}"/>
+    <stop offset="100%" stop-color="${P.sky[2]}"/></linearGradient>`);
+  body += `<rect width="${VW}" height="${VH}" fill="url(#sk${id})"/>`;
+
+  if (P.stars) body += stars(id + 17, P.stars, 150, '#F5F1EA');
+
+  const disc = P.sun || P.moon;
+  if (disc) { const l = light(id, disc.x, disc.y, disc.r, disc.core, disc.glow); defs.push(l.def); body += l.body; }
+
+  /* distance first, so every nearer mass covers the air in front of it */
+  P.ridges.forEach((cfg, i) => { const r = ridge(id, i, cfg); defs.push(r.def); body += r.body; });
+
+  if (P.city) { const c = glowfield(id, P.city.seed, P.city.y, P.city.spread, P.city.tint); defs.push(c.def); body += c.body; }
+  if (P.sea) { const w = water(id, P.sea.y, P.sea.near, P.sea.far, P.sea.glint); defs.push(w.def); body += w.body; }
+
+  if (P.road) body += road(P.road.y, P.road.tilt, P.road.tarmac, P.road.edge);
+
+  /* the route itself, only on the card that sells the whole line */
+  if (P.line) {
+    body += `<path d="M40,232 C104,232 116,150 178,148 S278,212 324,180 S372,120 386,112"
+      fill="none" stroke="#C6D8CB" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="3 6" opacity=".72"/>`;
+    [[40, 232], [178, 148], [324, 180], [386, 112]].forEach(([x, y]) => {
+      body += `<circle cx="${x}" cy="${y}" r="3" fill="#E5AC81"/><circle cx="${x}" cy="${y}" r="6.5" fill="#E5AC81" opacity=".2"/>`;
+    });
+  }
+
+  const n = ridge(id, 90, P.near);
+  defs.push(n.def); body += n.body;
+
+  /* the air in the frame itself: a low vignette and a top gradient,
+     which is what a lens does and an illustration does not */
+  defs.push(`<linearGradient id="vg${id}" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#0A0908" stop-opacity=".34"/>
+    <stop offset=".34" stop-color="#0A0908" stop-opacity="0"/>
+    <stop offset="1" stop-color="#0A0908" stop-opacity=".5"/></linearGradient>`);
+  body += `<rect width="${VW}" height="${VH}" fill="url(#vg${id})"/>`;
+
+  return `<defs>${defs.join('')}</defs>${body}`;
+}
 
 export default function paintCards() {
   document.querySelectorAll('.card__art').forEach((art, i) => {
-    const scene = SCENES[i % SCENES.length];
-    art.innerHTML = `<svg class="card__scene" viewBox="0 0 ${VW} ${VH}" preserveAspectRatio="xMidYMid slice">${scene(i)}</svg>`;
+    const P = PLACES[i % PLACES.length];
+    art.innerHTML = `<svg class="card__scene" viewBox="0 0 ${VW} ${VH}" preserveAspectRatio="xMidYMid slice">${build(P, i)}</svg>`;
   });
 }
