@@ -1,642 +1,177 @@
 <!doctype html>
-<html lang="en" data-theme="nocturne">
+<html lang="en" data-fleet="violet">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>TRAVELLER — The Overland Line</title>
-<meta name="description" content="Traveller runs slow, beautiful overland journeys by coach — coast, desert, highland pass and night city, on one continuous line." />
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230A0908'/%3E%3Cpath d='M6 20h20M9 20a2.4 2.4 0 104.8 0 2.4 2.4 0 10-4.8 0M18 20a2.4 2.4 0 104.8 0 2.4 2.4 0 10-4.8 0' stroke='%239CB7A4' stroke-width='2' fill='none'/%3E%3Cpath d='M7 19V12h18v7' stroke='%23C98A5E' stroke-width='2' fill='none'/%3E%3C/svg%3E">
-<style>
-  /* Critical, inline: the stylesheet arrives via JS in dev, so without this
-     the inline SVGs briefly render at full page width. */
-  html{background:#0A0908}
-  body{margin:0;background:#0A0908;color:#F5F1EA;font-family:"Instrument Sans","Helvetica Neue",Arial,sans-serif}
-  body.is-loading{overflow:hidden;height:100vh}
-  #sprite{position:absolute!important;width:0!important;height:0!important;overflow:hidden!important}
-  svg{display:block;max-width:100%}
-  /* the preloader covers the page; these few sit above it, so they are
-     held back until the real stylesheet has landed */
-  body.is-loading .progress,body.is-loading .rail,
-  body.is-loading .head,body.is-loading .cursor{opacity:0}
-  .loader{position:fixed;inset:0;z-index:9800;background:#0A0908}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Plan a private Traveller or mini coach for a family or group trip across Tamil Nadu. Explore cabins, plan a private coach, or preview a dated small-group tour.">
+  <meta name="theme-color" content="#151223">
+  <title>Traveller | Private journeys across Tamil Nadu</title>
+  <style>html,body{margin:0;background:#13101c;color:#fff5ee}</style>
+  <link rel="stylesheet" href="/src/styles/traveller.css">
+  <script>
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.classList.add('journey-startup');
+      setTimeout(() => document.documentElement.classList.remove('journey-startup'), 10000);
+    }
+  </script>
+  <link rel="icon" type="image/png" sizes="32x32" data-fleet-icon="png" href="%BASE_URL%brand/t-trail-violet.png">
+  <link rel="icon" type="image/svg+xml" sizes="any" data-fleet-icon="svg" href="%BASE_URL%brand/t-trail-violet.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="%BASE_URL%brand/t-trail-touch.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,400;9..144,500&display=swap" rel="stylesheet">
 </head>
-<body class="is-loading">
-
-<!-- ═══════════ GRAIN + VIGNETTE ═══════════ -->
-<div class="grain" aria-hidden="true"></div>
-
-<!-- ═══════════ PAGE PROGRESS ═══════════ -->
-<div class="progress" aria-hidden="true"><i id="progress-bar"></i></div>
-
-<!-- ═══════════ CURSOR ═══════════ -->
-<div class="cursor" aria-hidden="true">
-  <div class="cursor__ring"></div>
-  <div class="cursor__dot"></div>
-  <div class="cursor__label"><span></span></div>
-</div>
-
-<!-- ═══════════ PRELOADER ═══════════ -->
-<div class="loader" id="loader">
-  <div class="loader__inner">
-    <div class="loader__mark">
-      <svg viewBox="0 0 640 160" class="loader__route" aria-hidden="true">
-        <path class="loader__road" d="M20 118 C 120 118, 150 42, 240 42 S 380 122, 470 96 S 590 40, 620 40" fill="none"/>
-        <path class="loader__road loader__road--lit" d="M20 118 C 120 118, 150 42, 240 42 S 380 122, 470 96 S 590 40, 620 40" fill="none"/>
-        <g class="loader__bus"><use href="#bus-glyph"/></g>
-      </svg>
-    </div>
-    <div class="loader__meta">
-      <span class="loader__word" data-loader-word>preparing the route</span>
-      <span class="loader__count"><i id="loader-num">00</i><em>%</em></span>
-    </div>
-    <div class="loader__bar"><i id="loader-bar"></i></div>
-  </div>
-  <div class="loader__curtain" data-curtain></div>
-  <div class="loader__curtain" data-curtain></div>
-  <div class="loader__curtain" data-curtain></div>
-  <div class="loader__curtain" data-curtain></div>
-  <div class="loader__curtain" data-curtain></div>
-</div>
-
-<!-- ═══════════════════════════════════════════════════════════════
-     THE WORLD
-     One fixed stage behind the entire page. The coach never stops
-     and never restarts: page scroll from the very top to the very
-     bottom is one continuous 1 240 km drive, and each section
-     simply decides how much of it you are allowed to see.
-     ═══════════════════════════════════════════════════════════════ -->
-<div class="world" id="world">
-  <div class="world__cam" id="wcam" aria-hidden="true">
-    <div class="sky" id="sky">
-      <div class="sky__grad"></div>
-      <div class="sky__band"></div>
-    </div>
-
-    <canvas class="stars" id="stars"></canvas>
-
-    <div class="celestial" id="celestial">
-      <div class="celestial__body" id="sun"></div>
-      <div class="celestial__body celestial__body--moon" id="moon"></div>
-    </div>
-
-    <div class="jlayer jlayer--far"  data-depth="0.14" id="lyr-far"></div>
-    <div class="jlayer jlayer--mid"  data-depth="0.42" id="lyr-mid"></div>
-    <div class="jlayer jlayer--road" data-depth="1"    id="lyr-road"></div>
-    <div class="jlayer jlayer--near" data-depth="1.85" id="lyr-near"></div>
-
-  </div>
-
-  <div class="world__fog" aria-hidden="true"></div>
-  <div class="world__vig" aria-hidden="true"></div>
-
-  <!-- the scrim that closes over the world while you read -->
-  <div class="veil" id="veil" aria-hidden="true"></div>
-
-  <!-- chapter titles, only legible where the world is open -->
-  <div class="chapters" id="chapters">
-    <article class="chapter" data-ch="0">
-      <span class="chapter__no">Chapter 01</span>
-      <h2><span data-split>Kalvari</span><em data-split>Coast</em></h2>
-      <p>Six in the morning, windows down, the Atlantic on your left for two hundred kilometres.</p>
-      <p class="chapter__meta">km 000–240 · dawn</p>
-    </article>
-    <article class="chapter" data-ch="1">
-      <span class="chapter__no">Chapter 02</span>
-      <h2><span data-split>Amber</span><em data-split>Basin</em></h2>
-      <p>The land gives up its water. Four hours of dune and heat-lifted horizon.</p>
-      <p class="chapter__meta">km 240–610 · high noon</p>
-    </article>
-    <article class="chapter" data-ch="2">
-      <span class="chapter__no">Chapter 03</span>
-      <h2><span data-split>Serrat</span><em data-split>Pass</em></h2>
-      <p>Eleven switchbacks, and the minute the sun drops behind the ridge.</p>
-      <p class="chapter__meta">km 610–980 · dusk</p>
-    </article>
-    <article class="chapter" data-ch="3">
-      <span class="chapter__no">Chapter 04</span>
-      <h2><span data-split>Noctis</span><em data-split>City</em></h2>
-      <p>The valley opens, and a whole city is lying there with its lights still on.</p>
-      <p class="chapter__meta">km 980–1240 · night</p>
-    </article>
-  </div>
-
-  <!-- the trip computer: two numbers and a hairline, nothing more -->
-  <div class="hud" id="hud">
-    <span class="hud__v"><i id="hud-km">0000</i><em>km</em></span>
-    <div class="hud__prog"><i id="hud-prog"></i></div>
-    <span class="hud__v hud__v--r"><i id="hud-clock">06:10</i></span>
-  </div>
-</div>
-
-<!-- ═══════════ HEADER ═══════════ -->
-<header class="head" id="head">
-  <a class="head__logo" href="#top" data-cursor="link">
-    <span class="head__logo-mark"><svg viewBox="0 0 40 24"><use href="#bus-glyph"/></svg></span>
-    <span class="head__logo-type"><b>TRAVELLER</b><i>the overland line</i></span>
-  </a>
-  <nav class="head__links">
-    <a href="#journey" data-cursor="link"><span>Journey</span></a>
-    <a href="#destinations" data-cursor="link"><span>Routes</span></a>
-    <a href="#fleet" data-cursor="link"><span>Fleet</span></a>
-    <a href="#plan" data-cursor="link"><span>Book</span></a>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+  <a href="#top" class="brand" aria-label="Traveller home"><img class="brand__mark" data-fleet-icon="svg" src="%BASE_URL%brand/t-trail-violet.svg" alt="" width="42" height="42"><span>Traveller<small>TAMIL NADU</small></span></a>
+  <nav aria-label="Main navigation">
+    <a href="#road-story">Journey</a><a href="#routes">Routes</a><a href="#cabins">Cabins</a><a href="#tours">Tours</a>
   </nav>
-  <a class="head__cta" href="#plan" data-cursor="go" data-cursor-label="book">
-    <span>Book a seat</span>
-    <svg viewBox="0 0 24 24"><path d="M4 12h14M13 7l5 5-5 5"/></svg>
-  </a>
-  <button class="head__burger" id="burger" aria-label="Menu" data-cursor="link">
-    <span class="head__burger-lines"><i></i><i></i></span>
-    <span class="head__burger-txt"><em data-b="open">MENU</em><em data-b="close">CLOSE</em></span>
-  </button>
+  <details class="mobile-nav"><summary aria-label="Open sections menu">Menu</summary><nav aria-label="Mobile sections"><a href="#road-story">Journey</a><a href="#routes">Routes</a><a href="#cabins">Cabins</a><a href="#tours">Tours</a></nav></details>
+  <a href="#quote" class="button button--light topbar__cta">Plan your trip <span aria-hidden="true">↗</span></a>
 </header>
 
-<!-- ═══════════ MENU OVERLAY ═══════════ -->
-<div class="menu" id="menu">
-  <div class="menu__bg"></div>
-  <div class="menu__grid">
-    <ul class="menu__list">
-      <li><a href="#journey" data-cursor="link"><i>01</i><span data-mline>The Journey</span></a></li>
-      <li><a href="#destinations" data-cursor="link"><i>02</i><span data-mline>Routes</span></a></li>
-      <li><a href="#fleet" data-cursor="link"><i>03</i><span data-mline>The Fleet</span></a></li>
-      <li><a href="#numbers" data-cursor="link"><i>04</i><span data-mline>Numbers</span></a></li>
-      <li><a href="#voices" data-cursor="link"><i>05</i><span data-mline>Voices</span></a></li>
-      <li><a href="#plan" data-cursor="link"><i>06</i><span data-mline>Book a seat</span></a></li>
-    </ul>
-    <div class="menu__side">
-      <div class="menu__block">
-        <h6>Next departure</h6>
-        <p>Kalvari Coast — 06:10</p>
-      </div>
-      <div class="menu__block">
-        <h6>Talk to us</h6>
-        <a href="mailto:route@traveller.line" data-cursor="link">route@traveller.line</a>
-        <a href="tel:+10000000" data-cursor="link">+1 000 000 0000</a>
-      </div>
-    </div>
-  </div>
-</div>
-
-
-<!-- ═══════════ PERSISTENT BOOKING RAIL ═══════════ -->
-<div class="rail" id="rail" aria-hidden="true">
-  <div class="rail__in">
-    <span class="rail__route"><b id="rail-from">Kalvari</b><i></i><b id="rail-to">Noctis</b></span>
-    <span class="rail__meta"><em id="rail-when">—</em><span>·</span><em id="rail-pax">2 travelling</em></span>
-    <span class="rail__fare"><i>from</i><b id="rail-price">—</b></span>
-    <a class="rail__go" href="#plan" data-cursor="go" data-cursor-label="book"><span>Book</span>
-      <svg viewBox="0 0 24 24"><path d="M4 12h14M13 7l5 5-5 5"/></svg></a>
-  </div>
-</div>
-
-<main id="top">
-
-<!-- ═══════════ 00 · HERO — km 000, the depot at dawn ═══════════ -->
-<section class="hero" id="hero" data-road="0,0.030" data-veil="0.16" data-lift="0.13" data-focus="0.62">
-  <div class="hero__haze" aria-hidden="true"></div>
-
-  <div class="hero__inner">
-    <p class="hero__eyebrow" data-reveal="fade"><i></i>Est. 2011 — Overland coach travel</p>
-    <h1 class="hero__title">
-      <span class="line"><span data-split>WE DON'T</span></span>
-      <span class="line"><span data-split>FLY OVER</span></span>
-      <span class="line line--em"><em data-split>the world.</em></span>
-    </h1>
-    <div class="hero__foot">
-      <p class="hero__lede">One coach, one continuous line. Coast to night city, travelled slowly.</p>
-      <a class="hero__watch" href="#journey" data-cursor="link" data-cursor-label="watch">
-        <span>Watch the journey</span>
-        <svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
-      </a>
-    </div>
-
-    <form class="qs" id="quick-search" aria-label="Find a departure">
-      <div class="qs__f" data-qs="from">
-        <span class="qs__k">From</span>
-        <button type="button" class="qs__btn" aria-haspopup="listbox" aria-expanded="false"
-                data-cursor="select" data-cursor-label="choose">
-          <b class="qs__v">Kalvari Coast</b>
-          <svg class="qs__chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
-        </button>
-        <div class="qs__menu sel__menu" role="listbox" tabindex="-1"></div>
-      </div>
-      <span class="qs__sep" aria-hidden="true"></span>
-      <div class="qs__f" data-qs="to">
-        <span class="qs__k">To</span>
-        <button type="button" class="qs__btn" aria-haspopup="listbox" aria-expanded="false"
-                data-cursor="select" data-cursor-label="choose">
-          <b class="qs__v">Noctis City</b>
-          <svg class="qs__chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
-        </button>
-        <div class="qs__menu sel__menu" role="listbox" tabindex="-1"></div>
-      </div>
-      <span class="qs__sep" aria-hidden="true"></span>
-      <div class="qs__f qs__f--date">
-        <span class="qs__k">Depart</span>
-        <button type="button" class="qs__btn" id="qs-date-btn" data-cursor="date" data-cursor-label="pick">
-          <b class="qs__v" id="qs-date">—</b>
-          <svg class="qs__chev" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3.5v4M16 3.5v4"/></svg>
-        </button>
-      </div>
-      <button class="qs__go" type="submit" data-cursor="go" data-cursor-label="see fares" data-magnetic>
-        <span class="qs__go-l"><em>See fares</em><em>See fares</em></span>
-        <svg viewBox="0 0 24 24"><path d="M4 12h14M13 7l5 5-5 5"/></svg>
-      </button>
-    </form>
-  </div>
-
-</section>
-
-<!-- ═══════════ 01–02 · THE JOURNEY — coast and basin, wide open ═══════════ -->
-<section class="journey" id="journey" data-road="0.030,0.440" data-veil="0"></section>
-
-<!-- ═══════════ BOOKING ═══════════ -->
-<section class="book" id="plan" data-road="0.440,0.520" data-veil="0.94">
-  <div class="book__grid">
-
-    <div class="book__intro">
-      <p class="eyebrow"><i></i>Book a seat</p>
-      <h2 class="h2"><span class="line"><span data-split>PICK TWO</span></span><span class="line"><span data-split>POINTS.</span></span><span class="line"><em data-split>we'll drive it.</em></span></h2>
-      <p class="book__note" data-reveal="fade">Change anything. The line redraws, the clock moves and the fare recounts while you watch.</p>
-      <ul class="book__assure" data-reveal-group>
-        <li data-reveal="fade"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>Seats held 48 hours, no card</li>
-        <li data-reveal="fade"><svg viewBox="0 0 24 24"><path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="9"/></svg>Change the date up to 72 hours out</li>
-        <li data-reveal="fade"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4-3 7.5-7 9-4-1.5-7-5-7-9V6z"/></svg>Fifteen years, one route, no transfers</li>
-      </ul>
-    </div>
-
-    <div class="book__panel">
-      <form class="book__form" id="book-form" novalidate>
-
-        <div class="fld fld--route">
-          <div class="sel" data-sel="from">
-            <span class="fld__k">From</span>
-            <button type="button" class="sel__btn" aria-haspopup="listbox" aria-expanded="false" data-cursor="link">
-              <span class="sel__txt"><b class="sel__val">Kalvari Coast</b><em class="sel__sub">km 000</em></span>
-              <svg class="sel__chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
-            </button>
-            <div class="sel__menu" role="listbox" tabindex="-1"></div>
-          </div>
-
-          <button type="button" class="swap" id="bk-swap" aria-label="Reverse direction" data-cursor="link">
-            <svg viewBox="0 0 24 24"><path d="M7 4v13M7 17l-3-3M7 17l3-3M17 20V7M17 7l-3 3M17 7l3 3"/></svg>
-          </button>
-
-          <div class="sel" data-sel="to">
-            <span class="fld__k">To</span>
-            <button type="button" class="sel__btn" aria-haspopup="listbox" aria-expanded="false" data-cursor="link">
-              <span class="sel__txt"><b class="sel__val">Noctis City</b><em class="sel__sub">km 1240</em></span>
-              <svg class="sel__chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
-            </button>
-            <div class="sel__menu" role="listbox" tabindex="-1"></div>
-          </div>
-        </div>
-
-        <div class="fld fld--split">
-          <div class="cal" id="bk-cal">
-            <span class="fld__k">Date</span>
-            <button type="button" class="cal__btn" aria-haspopup="dialog" aria-expanded="false" data-cursor="link">
-              <span class="sel__txt"><b class="cal__val">—</b><em class="cal__sub">—</em></span>
-              <svg class="cal__ico" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3.5v4M16 3.5v4"/></svg>
-            </button>
-            <div class="cal__pop" role="dialog" aria-label="Choose a date">
-              <div class="cal__head">
-                <button type="button" class="cal__nav" data-cal="-1" aria-label="Previous month" data-cursor="link"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
-                <b class="cal__month">—</b>
-                <button type="button" class="cal__nav" data-cal="1" aria-label="Next month" data-cursor="link"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
-              </div>
-              <div class="cal__dows"><i>M</i><i>T</i><i>W</i><i>T</i><i>F</i><i>S</i><i>S</i></div>
-              <div class="cal__grid"></div>
+<main id="content">
+  <section class="coach-story" id="top" aria-label="A private Traveller journey">
+    <script>if(document.documentElement.classList.contains("journey-startup")){document.currentScript.parentElement.dataset.renderer="pending";setTimeout(()=>{const s=document.getElementById("top");if(s?.dataset.renderer==="pending"&&!s.dataset.sceneReady)s.dataset.renderer="fallback";},10000);}</script>
+    <div class="coach-stage">
+      <canvas id="coach-view" aria-hidden="true"></canvas>
+      <div class="coach-shade" aria-hidden="true"></div>
+      <div class="coach-text">
+        <article class="coach-copy is-active" data-shot="departure">
+          <p class="coach-eyebrow"><span lang="ta">தமிழ்நாடு</span> <span> / </span> PRIVATE ROAD TRAVEL</p>
+          <h1>The trip starts<br><em>on board.</em></h1>
+          <p>Bring your favourite people. Hire a whole Traveller or mini coach for road trips, reunions and wedding weekends across Tamil Nadu.</p>
+          <div class="fleet-picker" role="group" aria-label="Choose a coach for the journey">
+            <span class="fleet-picker__legend">CHOOSE YOUR COACH</span>
+            <div class="fleet-picker__choices">
+              <button type="button" data-fleet-choice="12" aria-pressed="true" aria-label="Violet Weekender, 12 seats">Weekender · 12</button>
+              <button type="button" data-fleet-choice="17" aria-pressed="false" aria-label="Forest Explorer, 17 seats">Explorer · 17</button>
+              <button type="button" data-fleet-choice="26" aria-pressed="false" aria-label="Amber Grand Tourer, 26 seats">Tourer · 26</button>
             </div>
           </div>
-
-          <div class="who">
-            <span class="fld__k">Travelling</span>
-            <div class="stepper" data-step="people" data-min="1" data-max="8">
-              <button type="button" data-d="-1" aria-label="One fewer" data-cursor="link"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
-              <span class="stepper__v"><b>2</b><em>people</em></span>
-              <button type="button" data-d="1" aria-label="One more" data-cursor="link"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
-            </div>
-          </div>
-        </div>
-
-        <div class="fld">
-          <span class="fld__k">Departure</span>
-          <div class="slots__row" id="bk-slots"></div>
-        </div>
-
-        <div class="seg__row" id="bk-cabin" role="radiogroup" aria-label="Cabin">
-          <i class="seg__ink" aria-hidden="true"></i>
-          <button type="button" role="radio" aria-checked="false" data-cabin="0" data-cursor="link">Seat</button>
-          <button type="button" role="radio" aria-checked="true"  data-cabin="1" class="is-on" data-cursor="link">Berth</button>
-          <button type="button" role="radio" aria-checked="false" data-cabin="2" data-cursor="link">Cabin</button>
-        </div>
-
-        <div class="book__map">
-          <svg viewBox="0 0 640 180" id="plan-svg" aria-hidden="true">
-            <path id="plan-base" fill="none" d="M34 142 C 120 142 138 74 214 74 S 330 136 396 104 S 500 46 606 38"/>
-            <path id="plan-live" fill="none" d="M34 142 C 120 142 138 74 214 74 S 330 136 396 104 S 500 46 606 38"/>
-            <g id="plan-nodes"></g>
-            <g id="plan-bus"></g>
-          </svg>
-        </div>
-
-        <div class="book__out">
-          <div><i>Distance</i><b id="plan-km">1240 km</b></div>
-          <div><i>On board</i><b id="plan-time">4 nights</b></div>
-          <div><i>Arrives</i><b id="plan-arr">—</b></div>
-          <div class="is-total"><i>Total</i><b id="plan-price">€0</b><em id="plan-per">—</em></div>
-        </div>
-
-        <button class="btn btn--solid btn--big btn--full" type="submit" id="bk-go" data-cursor="link" data-magnetic>
-          <span class="btn__fill"></span>
-          <span class="btn__label"><em>Hold these seats</em><em>Hold these seats</em></span>
-          <span class="btn__arrow"><svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
-        </button>
-        <p class="book__fine">Held 48 hours · no card needed</p>
-      </form>
-
-      <div class="ticket" id="bk-ticket" hidden>
-        <div class="ticket__top">
-          <span class="ticket__ok"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>Held</span>
-          <span class="ticket__cnt">48 hours to decide</span>
-        </div>
-        <div class="ticket__card">
-          <div class="ticket__main">
-            <div class="ticket__od">
-              <div><i>From</i><b id="tk-from">—</b></div>
-              <span class="ticket__dash"><svg viewBox="0 0 80 12"><path d="M2 6h60" stroke-dasharray="3 5"/><path d="M62 2l6 4-6 4"/></svg></span>
-              <div><i>To</i><b id="tk-to">—</b></div>
-            </div>
-            <dl class="ticket__meta">
-              <div><dt>Departs</dt><dd id="tk-dep">—</dd></div>
-              <div><dt>Arrives</dt><dd id="tk-arr">—</dd></div>
-              <div><dt>Travelling</dt><dd id="tk-pax">—</dd></div>
-              <div><dt>On board</dt><dd id="tk-cabin">—</dd></div>
-            </dl>
-          </div>
-          <div class="ticket__stub">
-            <span class="ticket__ref"><i>Ref</i><b id="tk-ref">—</b></span>
-            <div class="ticket__bars" id="tk-bars"></div>
-            <span class="ticket__total"><i>Total</i><b id="tk-total">—</b></span>
-          </div>
-        </div>
-        <button type="button" class="ticket__again" id="bk-again" data-cursor="link">Change something</button>
+          <div class="coach-actions"><a class="coach-primary" href="#quote">Plan your trip <span aria-hidden="true">↗</span></a><a href="#road-story">Start the journey <span aria-hidden="true">↓</span></a></div>
+        </article>
+        <article class="coach-copy" data-shot="road">
+          <p class="coach-eyebrow">02 / ON THE ROAD</p><h2>The crew is<br><em>on the move.</em></h2>
+          <p>Erode, Coimbatore or Chennai. Pick up your group, put on the road-trip playlist and leave the city lights behind.</p>
+        </article>
+        <article class="coach-copy" data-shot="door">
+          <p class="coach-eyebrow">03 / STEP ABOARD</p><h2>Doors open.<br><em>Everyone in.</em></h2>
+          <p>One coach for your whole group. Scroll through the open door to see the cabin.</p>
+        </article>
+        <article class="coach-copy" data-shot="aisle">
+          <p class="coach-eyebrow">04 / THE CABIN</p><h2>Good company.<br><em>Better together.</em></h2>
+          <p>See the aisle, reclining-style seats and mood lighting in the <b data-hero-model>12-seat Violet Weekender</b>.</p>
+        </article>
+        <article class="coach-copy coach-copy--right" data-shot="layout">
+          <p class="coach-eyebrow">05 / THE SEAT PLAN</p><h2>See how<br><em>everyone fits.</em></h2>
+          <p>The roof lifts away to show every row. Compare the other coaches in the live cabin explorer.</p>
+          <div class="coach-actions"><a href="#cabins">Compare cabins <span aria-hidden="true">↓</span></a></div>
+        </article>
+        <article class="coach-copy" data-shot="arrival">
+          <p class="coach-eyebrow">06 / YOUR NEXT TRIP</p><h2>Make a<br><em>weekend of it.</em></h2>
+          <p>Tea country at sunrise or the coast by sunset. Choose the trip your group will keep talking about.</p>
+          <div class="coach-actions"><a class="coach-primary" href="#routes">Explore routes <span aria-hidden="true">↗</span></a><a href="#quote">Get an INR estimate</a></div>
+        </article>
+      </div>
+      <div class="coach-controls">
+        <span class="coach-counter"><b class="coach-current">01</b> / 06</span>
+        <div class="coach-progress" aria-hidden="true"><i></i></div>
+        <nav aria-label="Journey chapters" class="coach-dots"><a href="#top" aria-label="Departure" aria-current="step"></a><a href="#road-story" aria-label="On the road"></a><a href="#boarding" aria-label="Step aboard"></a><a href="#aisle" aria-label="Inside the cabin"></a><a href="#layout" aria-label="Seat plan"></a><a href="#arrival" aria-label="Your next trip"></a></nav>
       </div>
     </div>
-
-  </div>
-</section>
-
-<!-- ═══════════ DESTINATIONS (horizontal) ═══════════ -->
-<section class="dest" id="destinations" data-road="0.520,0.575" data-veil="0.93">
- <div class="dest__sticky">
-  <div class="dest__head">
-    <p class="eyebrow"><i></i>Routes / 2026 season</p>
-    <h2 class="h2"><span class="line"><span data-split>SIX LINES</span></span><span class="line"><span data-split>WORTH</span> <em data-split>the time</em></span></h2>
-  </div>
-  <div class="dest__track" id="dest-track">
-    <div class="dest__rail" id="dest-rail">
-      <article class="card" data-card="0" data-cursor="drag" data-cursor-label="drag">
-        <div class="card__art"></div>
-        <span class="card__no">01</span>
-        <span class="card__go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M12 5l7 7-7 7"/></svg></span>
-        <div class="card__body">
-          <h3>Kalvari Coast Line</h3>
-          <p>Salt air and cliff switchbacks.</p>
-          <div class="card__foot"><span>3 nights · 640 km</span><b>from € 640</b></div>
-        </div>
-      </article>
-      <article class="card" data-card="1" data-cursor="drag" data-cursor-label="drag">
-        <div class="card__art"></div>
-        <span class="card__no">02</span>
-        <span class="card__go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M12 5l7 7-7 7"/></svg></span>
-        <div class="card__body">
-          <h3>Amber Basin Crossing</h3>
-          <p>The long flat one. Dune to horizon.</p>
-          <div class="card__foot"><span>4 nights · 980 km</span><b>from € 890</b></div>
-        </div>
-      </article>
-      <article class="card" data-card="2" data-cursor="drag" data-cursor-label="drag">
-        <div class="card__art"></div>
-        <span class="card__no">03</span>
-        <span class="card__go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M12 5l7 7-7 7"/></svg></span>
-        <div class="card__body">
-          <h3>Serrat High Pass</h3>
-          <p>Eleven switchbacks and one bridge.</p>
-          <div class="card__foot"><span>2 nights · 410 km</span><b>from € 520</b></div>
-        </div>
-      </article>
-      <article class="card" data-card="3" data-cursor="drag" data-cursor-label="drag">
-        <div class="card__art"></div>
-        <span class="card__no">04</span>
-        <span class="card__go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M12 5l7 7-7 7"/></svg></span>
-        <div class="card__body">
-          <h3>Noctis Night Run</h3>
-          <p>Depart at dusk, arrive with the bakeries.</p>
-          <div class="card__foot"><span>1 night · 520 km</span><b>from € 410</b></div>
-        </div>
-      </article>
-      <article class="card" data-card="4" data-cursor="drag" data-cursor-label="drag">
-        <div class="card__art"></div>
-        <span class="card__no">05</span>
-        <span class="card__go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M12 5l7 7-7 7"/></svg></span>
-        <div class="card__body">
-          <h3>Vell Lakes Loop</h3>
-          <p>A slow circle around four cold lakes.</p>
-          <div class="card__foot"><span>5 nights · 760 km</span><b>from € 780</b></div>
-        </div>
-      </article>
-      <article class="card" data-card="5" data-cursor="drag" data-cursor-label="drag">
-        <div class="card__art"></div>
-        <span class="card__no">06</span>
-        <span class="card__go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M12 5l7 7-7 7"/></svg></span>
-        <div class="card__body">
-          <h3>The Full Overland</h3>
-          <p>Every chapter, end to end.</p>
-          <div class="card__foot"><span>18 nights · 1 240 km</span><b>from € 2 180</b></div>
-        </div>
-      </article>
-      <div class="dest__end">
-        <p data-reveal="fade">That's the season.</p>
-        <a class="btn" href="#plan" data-cursor="go" data-cursor-label="book" data-magnetic><span class="btn__fill"></span><span class="btn__label"><em>Book a seat</em><em>Book a seat</em></span></a>
-      </div>
-    </div>
-  </div>
-  <div class="dest__bar"><i id="dest-bar"></i></div>
- </div>
-</section>
-
-<!-- ═══════════ 03 · INTERLUDE — the world reopens on the pass ═══════════ -->
-<section class="brk" id="brk-pass" data-road="0.575,0.700" data-veil="0"></section>
-
-<!-- ═══════════ FLEET ═══════════ -->
-<section class="fleet" id="fleet" data-road="0.700,0.760" data-veil="0.94">
-  <div class="fleet__sticky">
-    <div class="fleet__left">
-      <p class="eyebrow"><i></i>The fleet</p>
-      <h2 class="h2"><span class="line"><span data-split>THREE</span></span><span class="line"><span data-split>COACHES.</span></span><span class="line"><em data-split>no more.</em></span></h2>
-      <div class="fleet__swap">
-        <div class="fleet__item is-on" data-fl="0">
-          <h3>The Longhaul</h3>
-          <p>Eighteen lie-flat berths and a rear lounge with a window the size of a wall.</p>
-          <dl>
-            <div><dt>Berths</dt><dd data-num="18">0</dd></div>
-            <div><dt>Range km</dt><dd data-num="1450">0</dd></div>
-            <div><dt>Windows</dt><dd data-num="22">0</dd></div>
-          </dl>
-        </div>
-        <div class="fleet__item" data-fl="1">
-          <h3>The Daylight</h3>
-          <p>Glass roof, twenty-four seats, and a deliberately unhurried timetable.</p>
-          <dl>
-            <div><dt>Seats</dt><dd data-num="24">0</dd></div>
-            <div><dt>Range km</dt><dd data-num="980">0</dd></div>
-            <div><dt>Roof m²</dt><dd data-num="14">0</dd></div>
-          </dl>
-        </div>
-        <div class="fleet__item" data-fl="2">
-          <h3>The Basin Runner</h3>
-          <p>Raised suspension and shade louvres that turn with the sun.</p>
-          <dl>
-            <div><dt>Seats</dt><dd data-num="16">0</dd></div>
-            <div><dt>Water L</dt><dd data-num="420">0</dd></div>
-            <div><dt>Clearance cm</dt><dd data-num="38">0</dd></div>
-          </dl>
-        </div>
-      </div>
-      <div class="fleet__tabs">
-        <button data-ftab="0" class="is-on" data-cursor="link"><i></i>Longhaul</button>
-        <button data-ftab="1" data-cursor="link"><i></i>Daylight</button>
-        <button data-ftab="2" data-cursor="link"><i></i>Basin Runner</button>
-      </div>
-    </div>
-    <div class="fleet__right">
-      <div class="fleet__stage" id="fleet-stage">
-        <div class="fleet__glow"></div>
-        <svg class="fleet__bus" viewBox="0 0 720 300" id="fleet-bus" aria-hidden="true"></svg>
-        <div class="fleet__road"></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ═══════════ NUMBERS ═══════════ -->
-<section class="nums" id="numbers" data-road="0.760,0.800" data-veil="0.93">
-  <div class="nums__intro">
-    <p class="eyebrow"><i></i>Fifteen years on the line</p>
-    <h2 class="h2"><span class="line"><span data-split>SLOW ADDS</span></span><span class="line"><em data-split>up.</em></span></h2>
-  </div>
-  <div class="nums__grid" data-reveal-group>
-    <div class="num" data-reveal="up"><b data-num="1240" data-suffix="">0</b><span>km of continuous route</span></div>
-    <div class="num" data-reveal="up"><b data-num="41" data-suffix="">0</b><span>towns the line stops in</span></div>
-    <div class="num" data-reveal="up"><b data-num="98" data-suffix="%">0</b><span>of guests book a second line</span></div>
-    <div class="num" data-reveal="up"><b data-num="15" data-suffix="">0</b><span>years, three coaches, one route</span></div>
-  </div>
+    <div class="coach-markers" aria-hidden="true"><span id="road-story" style="--at:.206"></span><span id="boarding" style="--at:.437"></span><span id="aisle" style="--at:.62"></span><span id="layout" style="--at:.824"></span><span id="arrival" style="--at:.946"></span></div>
   </section>
 
-<!-- ═══════════ VOICES ═══════════ -->
-<section class="voices" id="voices" data-road="0.800,0.850" data-veil="0.93">
-  <div class="voices__head">
-    <p class="eyebrow"><i></i>Voices from the back row</p>
-  </div>
-  <div class="voices__deck" id="voices-deck">
-    <figure class="voice" data-v="0" data-cursor="drag">
-      <blockquote>I flew that distance once and remembered nothing. This took four days and I can still tell you what the light did at hour thirty.</blockquote>
-      <figcaption><b>Ines Karraway</b><span>Amber Basin Crossing, 2025</span></figcaption>
-    </figure>
-    <figure class="voice" data-v="1" data-cursor="drag">
-      <blockquote>The driver stopped on the pass so we could watch the sun go. Nobody asked him to.</blockquote>
-      <figcaption><b>Dov Menzies</b><span>Serrat High Pass, 2024</span></figcaption>
-    </figure>
-    <figure class="voice" data-v="2" data-cursor="drag">
-      <blockquote>Eighteen days with strangers sounds like a threat. I'm booked again in March.</blockquote>
-      <figcaption><b>Priya Sundaram</b><span>The Full Overland, 2025</span></figcaption>
-    </figure>
-    <figure class="voice" data-v="3" data-cursor="drag">
-      <blockquote>Arriving into Noctis at 3am with the valley lit cost less than the flight.</blockquote>
-      <figcaption><b>Emeka Ovbiagele</b><span>Noctis Night Run, 2026</span></figcaption>
-    </figure>
-  </div>
-  <div class="voices__nav">
-    <button id="v-prev" aria-label="Previous" data-cursor="link"><svg viewBox="0 0 24 24"><path d="M20 12H5M11 6l-6 6 6 6"/></svg></button>
-    <span class="voices__idx"><i id="v-cur">01</i> / <em id="v-tot">04</em></span>
-    <button id="v-next" aria-label="Next" data-cursor="link"><svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
-  </div>
-</section>
+  <section id="cabins" class="cabins chapter-section" aria-labelledby="cabins-title">
+    <div class="shell">
+      <p class="kicker kicker--terra">07 / THE FLEET</p>
+      <div class="editorial"><h2 id="cabins-title">Pick your<br><em>ride.</em></h2><p>Switch between three live 3D layouts. See the coach from outside, step into the aisle, or tap a seat to see where it is.</p></div>
+      <div class="cabin-grid">
+        <figure class="cabin-view" aria-labelledby="cabin-view-label">
+          <div class="cabin-canvas">
+            <canvas aria-hidden="true"></canvas>
+            <button type="button" class="cabin-hotspot" aria-label="Cabin light switch" aria-expanded="false" aria-controls="cabin-light-popover" hidden>
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 18h6m-5 3h4m-5-6c0-2.5-3-3-3-6a6 6 0 1 1 12 0c0 3-3 3.5-3 6z"/></svg>
+              <span>Cabin lights</span>
+            </button>
+            <div class="cabin-light-popover" id="cabin-light-popover" role="group" aria-label="Cabin lighting settings" hidden>
+              <div><strong>Cabin lighting</strong><button type="button" data-close-lights aria-label="Close cabin lighting">×</button></div>
+              <div class="light-modes"><button type="button" data-light="off" aria-pressed="true">Off</button><button type="button" data-light="ambient" aria-pressed="false">Ambient</button><button type="button" data-light="party" aria-pressed="false">Party</button></div>
+              <p class="cabin-light-status" role="status">Cabin lights off.</p>
+            </div>
+          </div>
+          <p class="cabin-placeholder">Live views need WebGL. You can still explore all three seat plans alongside.</p>
+          <div class="view-modes" role="group" aria-label="3D camera angle">
+            <button type="button" data-angle="exterior" aria-pressed="false">Exterior</button>
+            <button type="button" data-angle="inside" aria-pressed="false">Inside the aisle</button>
+            <button type="button" data-angle="plan" aria-pressed="true">Roof-off view</button>
+            <button type="button" data-angle="cockpit" aria-pressed="false">Driver area</button>
+            <button type="button" id="party-lights" aria-pressed="false">Party lighting</button>
+          </div>
+          <figcaption><b id="cabin-view-label">Live cabin explorer</b><span>In the aisle, tap the light switch to try ambient or steady party lighting.</span><a href="#aisle">Revisit the scroll tour ↑</a></figcaption>
+        </figure>
+        <div class="cabin-panel">
+          <div class="cabin-options" role="group" aria-label="Vehicle seating layouts">
+            <button type="button" aria-pressed="true" data-cabin="12">12 seats</button>
+            <button type="button" aria-pressed="false" data-cabin="17">17 seats</button>
+            <button type="button" aria-pressed="false" data-cabin="26">26 seats</button>
+          </div>
+          <div class="cabin-info" aria-live="polite"><h3 id="cabin-name">12-seat Traveller</h3><p id="cabin-copy">For family trips or a small group with luggage.</p></div>
+          <figure class="seat-plan" aria-labelledby="seat-caption"><div class="seat-plan__front" aria-hidden="true">FRONT / DRIVER</div><div id="seat-map" class="seat-map" role="group" aria-label="Preview individual seat locations"></div><figcaption id="seat-caption">Illustrative seat plan. Seats are not sold individually.</figcaption></figure>
+          <p id="active-seat" role="status">Select any seat to highlight it. No individual seat booking.</p>
+          <a class="button button--dark" id="cabin-quote" href="#quote">Estimate this vehicle <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
 
-<!-- ═══════════ 04 · INTERLUDE — the valley opens on Noctis ═══════════ -->
-<section class="brk" id="brk-city" data-road="0.850,0.930" data-veil="0"></section>
+  <section id="routes" class="route-section chapter-section shell" aria-labelledby="routes-title">
+    <p class="kicker kicker--terra">08 / ROUTE IDEAS</p>
+    <div class="editorial"><h2 id="routes-title">Pick a<br><em>direction.</em></h2><p>Six starting points across Tamil Nadu. Pick a route to fill in the planner, then set your dates and group size.</p></div>
+    <div class="routes-grid">
+      <article class="route-card route-card--coonoor"><img src="%BASE_URL%route-night/coonoor.webp" alt="Twilight over Coonoor-inspired tea gardens and a lamp-lit hillside road" width="512" height="512" loading="lazy"><div><span class="kicker">01 / NILGIRI HILLS</span><h3>Erode to Coonoor</h3><p>Tea gardens, cool mornings and unhurried hill-road stops.</p><a href="#quote" data-pickup="Erode" data-destination="Coonoor">Plan this trip <span aria-hidden="true">↗</span></a></div></article>
+      <article class="route-card route-card--valparai"><img src="%BASE_URL%route-night/valparai.webp" alt="A winding tea estate road in the Valparai hills at dusk" width="512" height="512" loading="lazy"><div><span class="kicker">02 / WESTERN GHATS</span><h3>Coimbatore to Valparai</h3><p>A day among tea estates, misty bends and forested hills.</p><a href="#quote" data-pickup="Coimbatore" data-destination="Valparai">Plan this trip <span aria-hidden="true">↗</span></a></div></article>
+      <article class="route-card route-card--mamallapuram"><img src="%BASE_URL%route-night/mamallapuram.webp" alt="A warm-lit shore temple and the Bay of Bengal at dusk" width="512" height="512" loading="lazy"><div><span class="kicker">03 / COROMANDEL COAST</span><h3>Chennai to Mamallapuram</h3><p>Stone-carved heritage and a stop by the Bay of Bengal.</p><a href="#quote" data-pickup="Chennai" data-destination="Mamallapuram">Plan this trip <span aria-hidden="true">↗</span></a></div></article>
+      <article class="route-card route-card--yercaud"><img src="%BASE_URL%route-night/yercaud.webp" alt="Evening lights reflected in a lake in the Shevaroy Hills" width="512" height="512" loading="lazy"><div><span class="kicker">04 / SHEVAROY HILLS</span><h3>Salem to Yercaud</h3><p>A family day out with a lake stop and a cooler climb.</p><a href="#quote" data-pickup="Salem" data-destination="Yercaud">Plan this trip <span aria-hidden="true">↗</span></a></div></article>
+      <article class="route-card route-card--kodaikanal"><img src="%BASE_URL%route-night/kodaikanal.webp" alt="Pine trees, mist and a distant hillside road at twilight" width="512" height="512" loading="lazy"><div><span class="kicker">05 / PALANI HILLS</span><h3>Madurai to Kodaikanal</h3><p>Go from city streets to pine country, viewpoints and a lakeside walk.</p><a href="#quote" data-pickup="Madurai" data-destination="Kodaikanal">Plan this trip <span aria-hidden="true">↗</span></a></div></article>
+      <article class="route-card route-card--erode"><img src="%BASE_URL%route-night/erode.webp" alt="Coconut groves beside an amber-lit village road at dusk in the Kongu plains" width="512" height="512" loading="lazy"><div><span class="kicker">06 / KONGU COUNTRY</span><h3>Coimbatore to Erode</h3><p>A private transfer with room for the whole family and their bags.</p><a href="#quote" data-pickup="Coimbatore" data-destination="Erode">Plan this trip <span aria-hidden="true">↗</span></a></div></article>
+    </div>
+    <p class="art-note">Illustrative blue-hour artwork inspired by these destinations.</p>
+  </section>
 
+  <section id="quote" class="charter-section chapter-section" aria-label="Whole vehicle trip estimate"></section>
+  <section id="tours" class="tours chapter-section" aria-labelledby="tours-title"></section>
+  <noscript><p class="shell">Enable JavaScript to use the local trip estimator. No booking is placed on this demo site.</p></noscript>
+
+  <section class="faq chapter-section shell" aria-labelledby="faq-title">
+    <div><p class="kicker kicker--terra">10 / GOOD TO KNOW</p><h2 id="faq-title">Before you go.</h2></div>
+    <div class="faq__list">
+      <details><summary>Am I hiring the whole vehicle?</summary><p>Choose Private hire to estimate one vehicle for your party. For a solo trip or a small group, preview a dated Shared tour instead.</p></details>
+      <details><summary>Can I choose my own stops?</summary><p>The listed routes are starting points. Choose your pickup, destination and trip type, then consider extra sightseeing stops when planning the final itinerary.</p></details>
+      <details><summary>Does the estimate confirm a booking?</summary><p>No. This is an illustrative fare calculator, not a live transport operator. It does not check availability, request payment or send a booking.</p></details>
+    </div>
+  </section>
 </main>
 
-<!-- ═══════════ FOOTER — km 1240, Noctis, after midnight ═══════════ -->
-<footer class="foot" id="foot" data-road="0.930,1" data-veil="0.86">
-  <div class="foot__top">
-    <div class="foot__col">
-      <h6>The line</h6>
-      <a href="#destinations" data-cursor="link">Routes</a>
-      <a href="#fleet" data-cursor="link">Fleet</a>
-      <a href="#journey" data-cursor="link">The journey</a>
+<footer class="site-footer">
+  <div class="shell footer-grid">
+    <div><a href="#top" class="brand"><img class="brand__mark" data-fleet-icon="svg" src="%BASE_URL%brand/t-trail-violet.svg" alt="" width="42" height="42"><span>Traveller<small>TAMIL NADU</small></span></a><p>Private coach hire and small-group tours in Tamil Nadu.</p></div>
+    <nav aria-label="Footer navigation"><a href="#road-story">Journey</a><a href="#routes">Routes</a><a href="#cabins">Cabins</a><a href="#tours">Tours</a><a href="#quote">Trip estimate</a></nav>
+    <div class="footer-demo">
+      <div class="footer-socials" role="group" aria-label="Demo social links">
+        <button type="button" data-demo-social="Instagram" aria-label="Instagram demo"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.6" r="1" fill="currentColor" stroke="none"/></svg></button>
+        <button type="button" data-demo-social="WhatsApp" aria-label="WhatsApp demo"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4.5 16.6 3.2 21l4.6-1.2A9 9 0 1 0 4.5 16.6Z"/><path d="m9 7-1.4.7c-1.3 2.5 4.1 8.2 6.5 7.4l1.8-1.2-2.2-1.8-1.2.9-2.7-2.8.5-1.1L9 7Z" fill="currentColor" stroke="none"/></svg></button>
+        <button type="button" data-demo-social="Facebook" aria-label="Facebook demo"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M14 22v-9h3l.5-3.5H14V7.2c0-1 .3-1.7 1.8-1.7H18V2.3c-.4-.1-1.6-.3-2.9-.3-3 0-5 1.8-5 5.1v2.4H7V13h3.1v9z"/></svg></button>
+        <button type="button" data-demo-social="YouTube" aria-label="YouTube demo"><svg class="youtube-mark" aria-hidden="true" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="4.5" fill="#fff"/><path d="M9 8 16 12 9 16Z" fill="#c81024"/></svg></button>
+      </div>
+      <p id="social-demo-status" role="status" aria-atomic="true"></p>
     </div>
-    <div class="foot__col">
-      <h6>Office</h6>
-      <a href="mailto:route@traveller.line" data-cursor="link">route@traveller.line</a>
-      <a href="tel:+10000000" data-cursor="link">+1 000 000 0000</a>
-      
-    </div>
-    <div class="foot__col">
-      <h6>Elsewhere</h6>
-      <a href="#" data-cursor="link">Instagram</a>
-      <a href="#" data-cursor="link">Journal</a>
-      <a href="#" data-cursor="link">Careers</a>
-    </div>
-    <div class="foot__col foot__col--now">
-      <h6>Now on the line</h6>
-      <p><b id="foot-clock">--:--:--</b><span>coach 02 · km 812</span></p>
-    </div>
-  </div>
-  <div class="foot__word" id="foot-word">
-    <svg viewBox="0 0 1200 190" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-      <defs>
-        <linearGradient id="footFill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="var(--patina)"/><stop offset="100%" stop-color="var(--ochre)"/>
-        </linearGradient>
-        <clipPath id="footClip"><rect id="footRect" x="0" y="190" width="1200" height="190"/></clipPath>
-      </defs>
-      <text x="600" y="150" text-anchor="middle" class="foot__outline">TRAVELLER</text>
-      <text x="600" y="150" text-anchor="middle" class="foot__solid" clip-path="url(#footClip)">TRAVELLER</text>
-    </svg>
-    <div class="foot__bus" id="foot-bus"><svg viewBox="0 0 40 24"><use href="#bus-glyph"/></svg></div>
-  </div>
-  <div class="foot__base">
-    <span>© 2026 Traveller Overland Ltd.</span>
-    
-    <button id="totop" data-cursor="link" data-magnetic><span>Back to the depot</span><svg viewBox="0 0 24 24"><path d="M12 20V5M6 11l6-6 6 6"/></svg></button>
+    <p class="footnote">© 2026 Traveller. Demo website. No real bookings.</p>
   </div>
 </footer>
-
-<!-- ═══════════ SVG SPRITE ═══════════ -->
-<svg id="sprite" width="0" height="0" aria-hidden="true" focusable="false">
-  <defs>
-    <g id="bus-glyph">
-      <path d="M1.6 17.4V7.4a2.6 2.6 0 0 1 2.6-2.6h24.6c3.6 0 6.4 1.7 8.6 5.2l2.1 3.4v4h-2.2" fill="none"
-            stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M1.6 13.6h35.9" stroke="currentColor" stroke-width="1.4" opacity=".55"/>
-      <rect x="4.4" y="7.4" width="22.5" height="4.6" rx="1.2" fill="currentColor" opacity=".38"/>
-      <path d="M29.6 7.4h.9c1.9 0 3.4 1 4.6 3l1 1.6h-6.5z" fill="currentColor" opacity=".38"/>
-      <circle cx="10.6" cy="17.6" r="3.4" fill="currentColor"/>
-      <circle cx="10.6" cy="17.6" r="1.3" fill="#0A0908"/>
-      <circle cx="28.8" cy="17.6" r="3.4" fill="currentColor"/>
-      <circle cx="28.8" cy="17.6" r="1.3" fill="#0A0908"/>
-    </g>
-  </defs>
-</svg>
-
-<noscript><style>body.is-loading{overflow:auto;height:auto}body.is-loading *{opacity:1!important}.loader{display:none}.world{display:none}</style></noscript>
-<script type="module" src="/src/main.js"></script>
+<script type="module" src="/src/india.js"></script>
 </body>
 </html>

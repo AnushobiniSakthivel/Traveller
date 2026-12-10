@@ -1,0 +1,19 @@
+.tours{background:var(--paper-2);padding-block:clamp(3rem,8vw,8rem);border-bottom:1px solid var(--line)}
+.tours__layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:clamp(2rem,7vw,8rem)}
+.tours h2{margin-block:.65rem 1rem}
+.tours__intro{max-width:35ch;text-align:justify;color:var(--dim)}
+.tours__back{display:inline-block;margin-top:1rem}
+.tours__card{background:var(--fleet-panel);display:grid;gap:1rem;border:1px solid var(--line);border-radius:1rem;padding:clamp(1rem,3vw,2rem);min-width:0}
+.tours__eyebrow{font-size:.68rem;letter-spacing:.16em;color:var(--terra);font-weight:800}
+.tours__card label{display:grid;min-width:0;gap:.35rem;font-size:.85rem;font-weight:650}
+.tours__fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(5.5rem,.35fr);gap:.7rem}
+.tours__card select{width:100%;min-width:0;min-height:2.75rem;padding:.42rem .6rem;border:1px solid var(--line);border-radius:.35rem;background:var(--fleet-field);color:var(--ink)}
+.tours__itinerary,.tours__result:not(:empty){background:var(--fleet-field);border:1px solid var(--line);border-radius:.55rem;padding:.75rem;font-size:.875rem}
+.tours__itinerary p{color:var(--dim);margin-top:.25rem}
+.tours__card .button{justify-self:start;cursor:pointer}
+.tours__result:empty{height:0;margin-top:-1rem;overflow:hidden}
+.tours .charter-small{color:var(--dim)}
+@media(max-width:780px){.tours__layout{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.tours__fields{grid-template-columns:minmax(0,1fr)}}
+
+#quote .charter-small a{color:var(--terra);font-weight:700;text-underline-offset:.2em}
