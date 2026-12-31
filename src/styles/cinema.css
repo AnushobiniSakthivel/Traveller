@@ -1,0 +1,59 @@
+/* Cinematic stills — the world stays behind its existing reading veil. */
+.cinema { position: absolute; inset: 0; overflow: hidden; z-index: 8; pointer-events: none; }
+.cinema__frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  opacity: 0;
+}
+.cinema::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgb(10 9 8 / .53), rgb(10 9 8 / .12) 55%, transparent 82%),
+    linear-gradient(0deg, rgb(10 9 8 / .48), transparent 36%, transparent 72%, rgb(10 9 8 / .33));
+}
+.world[data-cinema="photo"] .world__cam { visibility: hidden; }
+.world[data-cinema="photo"] .world__fog, .world[data-cinema="photo"] .world__vig { opacity: .42; }
+
+.hero { padding-bottom: clamp(96px, 16svh, 170px); }
+.hero__title {
+  font-size: clamp(3.9rem, 10.1vw, 10rem);
+  line-height: .87;
+  letter-spacing: -.068em;
+  text-transform: none;
+  text-shadow: 0 8px 50px rgb(10 9 8 / .48);
+}
+.hero__title em { letter-spacing: -.045em; }
+.hero__foot { width: min(100%, 42rem); }
+.chapter h2 { font-size: clamp(2.65rem, 5.5vw, 6rem); text-transform: none; letter-spacing: -.06em; }
+.chapter h2 em { letter-spacing: -.04em; }
+.chapter p:not(.chapter__meta) { max-width: 31ch; }
+.chapters::before { opacity: .82; }
+.grain { animation: none; opacity: .12; }
+.journey { height: 360svh; }
+#brk-pass { height: 132svh; }
+#brk-city { height: 114svh; }
+.card__photo { position: absolute; inset: 0; object-fit: cover; object-position: 57% 55%; opacity: 0; }
+.card__photo.is-ready { opacity: 1; }
+
+@media (max-width: 760px) {
+  .hero { padding-bottom: clamp(84px, 13svh, 120px); }
+  .hero__title { font-size: clamp(3.4rem, 14vw, 6.75rem); }
+  .hero__foot { gap: 1rem; }
+  .chapter { top: auto; bottom: clamp(118px, 18svh, 160px); transform: none !important; }
+  .chapter h2 { font-size: clamp(2.45rem, 11vw, 4rem); }
+  .chapters::before { opacity: .70; background: linear-gradient(0deg, rgb(10 9 8 / .83) 0%, rgb(10 9 8 / .61) 28%, transparent 57%); }
+  .cinema::after { background: linear-gradient(0deg, rgb(10 9 8 / .68), rgb(10 9 8 / .13) 52%, rgb(10 9 8 / .44)); }
+  .journey { height: 280svh; }
+  #brk-pass, #brk-city { height: 110svh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cinema__frame { transform: none !important; }
+  .journey { height: 170svh; }
+  #brk-pass, #brk-city { height: 94svh; }
+}

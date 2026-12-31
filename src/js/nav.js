@@ -35,6 +35,8 @@ export default function initNav() {
     open = force !== undefined ? force : !open;
     menu.classList.toggle('is-open', open);
     document.body.classList.toggle('menu-open', open);
+    burger.setAttribute('aria-expanded', String(open));
+    if (reduced) { tl.progress(open ? 1 : 0).pause(); return; }
     open ? tl.timeScale(1).play() : tl.timeScale(1.7).reverse();
   };
 

@@ -5,6 +5,7 @@ import './styles/hero.css';
 import './styles/world.css';
 import './styles/sections.css';
 import './styles/booking.css';
+import './styles/cinema.css';
 
 import { gsap, ScrollTrigger, lenis } from './js/core.js';
 import { wireButtons, drawRules, reveal } from './js/util.js';
@@ -52,13 +53,15 @@ function boot() {
   return { hero, ride, cursor };
 }
 
-document.fonts?.ready.finally(() => {
-  const app = boot();
-  runLoader().then(() => {
-    app.hero?.intro?.play?.();
-    ScrollTrigger.refresh();
-    app.ride?.remap();
-  });
+const app = boot();
+runLoader().then(() => {
+  app.hero?.intro?.play?.();
+  ScrollTrigger.refresh();
+  app.ride?.remap();
+});
+document.fonts?.ready.then(() => {
+  ScrollTrigger.refresh();
+  app.ride?.remap();
 });
 
 /* keep triggers honest when the layout settles */

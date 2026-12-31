@@ -10,6 +10,7 @@
    ══════════════════════════════════════════════════════════════ */
 import { gsap, ScrollTrigger, MotionPathPlugin, reduced, isTouch } from './core.js';
 import { mixHex, clamp01, map, splitChars } from './util.js';
+import initCinema from './cinema.js';
 import {
   H, W, XEND, ROAD_D, farLayer, midLayer, roadLayer, nearLayer
 } from './world.js';
@@ -109,6 +110,7 @@ export default function initRide() {
   const cam = document.getElementById('wcam');
   const veilEl = document.getElementById('veil');
   if (!world || !cam) return;
+  const cinema = initCinema(world, reduced);
 
   const L = {
     far: document.getElementById('lyr-far'),
@@ -270,6 +272,28 @@ export default function initRide() {
 
   function render(sp, veil, lift, focus) {
     curVeil = veil;
+    const hasPhoto = cinema?.render(sp) ?? false;
+    const open = clamp01(1 - veil * 1.45);
+    veilEl.style.opacity = veil.toFixed(3);
+    hud.style.opacity = (0.11 + open * 0.89).toFixed(3);
+    hud.style.transform = reduced ? 'none' : `translateY(${((1 - open) * 14).toFixed(1)}px)`;
+    hudKm.textContent = String(Math.round(sp * 1240)).padStart(4, '0');
+    const mins = 370 + sp * 1080;
+    hudClock.textContent = `${String(Math.floor(mins / 60) % 24).padStart(2, '0')}:${String(Math.floor(mins % 60)).padStart(2, '0')}`;
+    hudProg.style.width = `${(sp * 100).toFixed(2)}%`;
+    hudProgWrap.style.setProperty('--dot', `${(sp * 100).toFixed(2)}%`);
+    chapters.forEach((el, i) => {
+      const c = CH[i];
+      const o = reduced ? (sp >= c.a && sp <= c.b ? open : 0) : Math.min(
+        clamp01(map(sp, c.a, c.a + 0.022, 0, 1)),
+        clamp01(map(sp, c.b - 0.022, c.b, 1, 0))
+      ) * open;
+      el.style.opacity = o.toFixed(3);
+      el.style.transform = reduced ? '' : `translateY(${(-52 + (1 - o) * 3).toFixed(2)}%)`;
+      el.style.pointerEvents = o > 0.6 ? 'auto' : 'none';
+    });
+    if (hasPhoto) { night = 0; wasHidden = false; return; }
+
     const pp = p0 + (p1 - p0) * sp;
     const pos = MotionPathPlugin.getPositionOnPath(raw, pp, true);
 
@@ -295,15 +319,6 @@ export default function initRide() {
        camera keeps moving but the relighting — which restyles thousands
        of SVG nodes — is skipped until it can actually be seen. */
     const hidden = veil > 0.86;
-    veilEl.style.opacity = veil.toFixed(3);
-    const open = clamp01(1 - veil * 1.45);
-    hud.style.opacity = (0.16 + open * 0.84).toFixed(3);
-    hud.style.transform = `translateY(${((1 - open) * 14).toFixed(1)}px)`;
-    hudKm.textContent = String(Math.round(sp * 1240)).padStart(4, '0');
-    const mins = 370 + sp * 1080;
-    hudClock.textContent = `${String(Math.floor(mins / 60) % 24).padStart(2, '0')}:${String(Math.floor(mins % 60)).padStart(2, '0')}`;
-    hudProg.style.width = `${(sp * 100).toFixed(2)}%`;
-    hudProgWrap.style.setProperty('--dot', `${(sp * 100).toFixed(2)}%`);
 
     if (hidden && wasHidden) { wasHidden = hidden; return; }
     wasHidden = hidden;
@@ -356,18 +371,7 @@ export default function initRide() {
     st.setProperty('--night', night.toFixed(3));
     st.setProperty('--win-a', P.winA.toFixed(3));
 
-    /* chapter cards — only where the world is actually open */
-    chapters.forEach((el, i) => {
-      const c = CH[i];
-      const o = Math.min(
-        clamp01(map(sp, c.a, c.a + 0.022, 0, 1)),
-        clamp01(map(sp, c.b - 0.022, c.b, 1, 0))
-      ) * open;
-      el.style.opacity = o.toFixed(3);
-      el.style.transform = `translateY(${(-52 + (1 - o) * 4).toFixed(2)}%) translateX(${((1 - o) * -26).toFixed(1)}px)`;
-      el.style.filter = o < 0.98 ? `blur(${((1 - o) * 5).toFixed(2)}px)` : 'none';
-      el.style.pointerEvents = o > 0.6 ? 'auto' : 'none';
-    });
+
   }
 
   /* ── drive it ── */
@@ -376,7 +380,9 @@ export default function initRide() {
 
   function sample() {
     const c = cursorY();
-    T.sp = clamp01(roadAt(c));
+    // Font and responsive layout can settle after the scroll map was measured.
+    // Snap genuine document-end scroll positions to the last kilometre.
+    T.sp = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2 ? 1 : clamp01(roadAt(c));
     T.veil = pieceAt(veilPts, c);
     T.lift = pieceAt(liftPts, c);
     T.focus = focusPts.length ? pieceAt(focusPts, c) : baseFocus;
@@ -390,12 +396,14 @@ export default function initRide() {
   sample();
   snap();
   draw();
+  cinema?.onChange(draw);
 
   gsap.ticker.add(() => {
     const k = reduced ? 1 : 0.13;
     const d = Math.abs(T.sp - S.sp) + Math.abs(T.veil - S.veil)
       + Math.abs(T.lift - S.lift) + Math.abs(T.focus - S.focus);
-    if (d > 0.00002) {
+    if (d > 0.00002 && reduced) { snap(); draw(); }
+    else if (d > 0.00002) {
       S.sp += (T.sp - S.sp) * k;
       S.veil += (T.veil - S.veil) * (k * 1.5);
       S.lift += (T.lift - S.lift) * k;
@@ -406,7 +414,7 @@ export default function initRide() {
       px += (pxT - px) * 0.07; py += (pyT - py) * 0.07;
       if (d <= 0.00002) draw();
     }
-    if (night > 0.02 && curVeil < 0.8) paintStars();
+    if (night > 0.02 && curVeil < 0.8 && !reduced) paintStars();
   });
 
   ScrollTrigger.create({ start: 0, end: 'max', onUpdate: sample, onRefresh: () => { buildMap(); sample(); } });

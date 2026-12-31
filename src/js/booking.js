@@ -300,6 +300,7 @@ export default function initBooking() {
 
   function apply() {
     if (S.from === S.to) S.to = S.from === STOPS.length - 1 ? S.from - 1 : S.from + 1;
+    if (S.slot >= 0 && !seatsLeft(S.date, S.slot, S.cabin)) S.slot = -1;
     const T = trip();
     Object.values(sels).forEach((x) => x.sync());
 
@@ -313,7 +314,6 @@ export default function initBooking() {
       el.classList.toggle('is-full', left === 0);
       el.disabled = left === 0;
       el.classList.toggle('is-on', i === S.slot && left > 0);
-      if (i === S.slot && left === 0) S.slot = -1;
     });
 
     stepVal.textContent = S.people;

@@ -1,6 +1,7 @@
 import { gsap, ScrollTrigger, reduced, velo } from './core.js';
 import { revealChars, revealFade } from './util.js';
 import paintCards from './cardart.js';
+import { scenePath } from './cinema.js';
 
 export default function initDestinations() {
   const sec = document.getElementById('destinations');
@@ -12,6 +13,20 @@ export default function initDestinations() {
   revealFade(sec.querySelector('.dest__head'));
 
   paintCards();
+  const places = ['coast', 'basin', 'pass', 'city', 'lakes', 'coast'];
+  rail.querySelectorAll('.card__art').forEach((art, i) => {
+    const img = new Image();
+    img.alt = '';
+    img.className = 'card__scene card__photo';
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.addEventListener('load', () => {
+      art.querySelector('svg')?.remove();
+      img.classList.add('is-ready');
+    }, { once: true });
+    img.src = scenePath(places[i]);
+    art.append(img);
+  });
   const cards = [...rail.querySelectorAll('.card')];
 
   /* hover light follows the pointer across each card */

@@ -34,7 +34,7 @@ export default function initHero() {
       .to('.hero__haze', { opacity: 0.3, ease: 'none' }, 0)
       .to('.hero__watch', { opacity: 0, ease: 'none' }, 0);
 
-    return { intro };
+    return { intro: intro.timeScale(1.75) };
   }
 
   gsap.set(chars, { yPercent: 0, opacity: 1 });

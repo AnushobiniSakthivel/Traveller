@@ -1,6 +1,6 @@
 import { gsap, MotionPathPlugin, DrawSVGPlugin, reduced, lenis } from './core.js';
 
-const WORDS = ['preparing the route', 'checking the coach', 'loading four thousand km', 'opening the doors'];
+const WORDS = ['preparing the route', 'checking the coach', 'loading the landscapes', 'opening the doors'];
 
 export default function runLoader() {
   return new Promise((resolve) => {
@@ -31,7 +31,6 @@ export default function runLoader() {
       onComplete: () => {
         document.body.classList.remove('is-loading');
         lenis.start();
-        lenis.scrollTo(0, { immediate: true });
         resolve();
       }
     });
@@ -40,7 +39,7 @@ export default function runLoader() {
     gsap.set(busG, { opacity: 1 });
 
     tl.to(counter, {
-      v: 100, duration: 2.5, ease: 'coast',
+      v: 100, duration: 0.45, ease: 'coast',
       onUpdate() {
         const p = counter.v / 100;
         num.textContent = String(Math.round(counter.v)).padStart(2, '0');
@@ -55,10 +54,10 @@ export default function runLoader() {
         }
       }
     })
-      .to('.loader__inner', { opacity: 0, y: -22, duration: 0.55, ease: 'travel' }, '+=0.15')
+      .to('.loader__inner', { opacity: 0, y: -22, duration: 0.18, ease: 'travel' }, 0.35)
       .to(curtains, {
-        scaleY: 0, duration: 1.05, ease: 'arrive', transformOrigin: 'top center',
-        stagger: { each: 0.07, from: 'start' }
+        scaleY: 0, duration: 0.4, ease: 'arrive', transformOrigin: 'top center',
+        stagger: { each: 0.025, from: 'start' }
       }, '-=0.25')
       .set(loader, { display: 'none' });
   });
